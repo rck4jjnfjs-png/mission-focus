@@ -135,12 +135,29 @@ body{
 .palette input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:12px; margin:8px 0 2px; border:0; background:var(--track); cursor:pointer; touch-action:none}
 .palette input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:26px; height:26px; border-radius:50%; background:var(--thumb, #fff); border:2px solid var(--text)}
 .palette input[type=range]::-moz-range-thumb{width:22px; height:22px; border-radius:50%; background:var(--thumb, #fff); border:2px solid var(--text)}
-.palette-foot{display:flex; justify-content:flex-end}
+.palette-foot{display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.add-fav{color:var(--amber); border-color:var(--amber)}
+.favs-zone{margin-top:14px; display:flex; flex-direction:column; gap:8px}
+.favs-head{display:flex; justify-content:space-between; align-items:center}
+.favs-head .icon-btn{padding:5px 8px}
+.favs{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px}
+.fav{position:relative; height:62px; border:1px solid var(--line-2); padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; touch-action:manipulation; font-family:var(--f-num)}
+.fav svg{width:30px; height:30px; flex:none}
+.fav span{font-size:15px; font-weight:300}
+.fav[aria-pressed="true"]{outline:2px solid var(--amber); outline-offset:2px}
+.fav .x{position:absolute; top:-8px; right:-8px; width:22px; height:22px; border-radius:50%; background:var(--alert); color:#fff; font:600 13px/22px var(--f-label); text-align:center}
+.fav-empty{height:62px; border:1px dashed var(--line-2); color:var(--dim); background:transparent; font:500 11px/1.3 var(--f-label); letter-spacing:.1em; text-transform:uppercase; cursor:pointer; padding:4px}
+.favs-msg{margin:0; font-size:12px; color:var(--dim); text-align:center}
 .palette input[type=range]:focus-visible{outline:2px solid var(--amber); outline-offset:3px}
 .palette .btn{padding:11px 8px; font-size:12px}
 .focus{justify-content:center; gap:44px}
 .focus .top, .focus .seg-zone, .focus .tele, .focus .note{display:none}
 .focus .dial-wrap{--dial:min(90vw, 66vh, 520px)}
+.setting .dial-wrap{--dial:min(64vw, max(180px, calc(100svh - 545px)), 300px)}
+.setting{gap:14px}
+.setting .second, .setting .pct{display:none}
+.setting .digits{font-size:calc(var(--dial) * .158)}
+
 .focus .controls{margin-top:0; align-items:center}
 .stop-round{width:52px; height:52px; border-radius:50%; background:transparent; border:1.5px solid var(--line-2); display:flex; align-items:center; justify-content:center; cursor:pointer; touch-action:manipulation; padding:0; transition:border-color .2s, transform .1s}
 .stop-round span{width:16px; height:16px; border-radius:2px; background:var(--text)}
@@ -237,6 +254,11 @@ body{
         </div>
       </div>
       <button class="btn go" id="start" style="width:100%; margin-top:12px">Lancer</button>
+      <div class="favs-zone">
+        <div class="favs-head"><span class="lbl">Styles préférés</span><button class="icon-btn" id="favEdit" aria-pressed="false">Modifier</button></div>
+        <div class="favs" id="favs"></div>
+        <p class="favs-msg" id="favMsg" hidden></p>
+      </div>
     </div>
     <button class="stop-round" id="stopBtn" aria-label="Stop" hidden><span></span></button>
     <div id="ctlDone" hidden>
@@ -260,6 +282,7 @@ body{
       </div>
       <div class="palette-foot">
         <button class="icon-btn" id="cReset">Couleurs par défaut</button>
+        <button class="icon-btn add-fav" id="favAdd">Ajouter comme style préféré</button>
         <button class="icon-btn" id="cClose" hidden>Fermer</button>
       </div>
     </div>
@@ -522,6 +545,7 @@ body{
     $("modes").hidden = mode !== "idle";
     $("colorsBtn").hidden = true;
     $("palette").hidden = mode !== "idle";
+    app.classList.toggle("setting", mode === "idle");
     $("stopBtn").hidden = !(mode === "run" || mode === "over");
     app.classList.toggle("focus", mode === "run" || mode === "over");
     $("ctlDone").hidden = mode !== "done";
@@ -615,6 +639,7 @@ body{
     $("swBg").style.background = bg; $("swText").style.background = tx; $("swAccent").style.background = acc2;
     $("cBg").style.setProperty("--thumb", bg); $("cText").style.setProperty("--thumb", tx); $("cAccent").style.setProperty("--thumb", acc2);
     if (save) { try { localStorage.setItem("mf-colors", JSON.stringify({ bg: +$("cBg").value, tx: +$("cText").value, ac: +$("cAccent").value })); } catch(e){} }
+    if (window.__mfFavSync) window.__mfFavSync();
   }
   function setSliders(o){ $("cBg").value = o.bg; $("cText").value = o.tx; $("cAccent").value = o.ac; applyColors(false); }
   var savedC = null;
@@ -622,6 +647,46 @@ body{
   setSliders(savedC && typeof savedC.bg === "number" ? savedC : DEF);
   ["cBg","cText","cAccent"].forEach(function(id){ $(id).addEventListener("input", function(){ applyColors(true); }); });
   $("cReset").onclick = function(){ setSliders(DEF); try { localStorage.removeItem("mf-colors"); } catch(e){} };
+
+  var MAXF = 3, favEdit = false, favs = null;
+  try { favs = JSON.parse(localStorage.getItem("mf-favs")); } catch(e){}
+  if (!Array.isArray(favs)) favs = [ { bg: DEF.bg, tx: DEF.tx, ac: 85 }, { bg: DEF.bg, tx: DEF.tx, ac: 35 }, { bg: 182, tx: DEF.tx, ac: 300 } ];
+  function saveFavs(){ try { localStorage.setItem("mf-favs", JSON.stringify(favs)); } catch(e){} }
+  function curStyle(){ return { bg: +$("cBg").value, tx: +$("cText").value, ac: +$("cAccent").value }; }
+  function same(a, b){ return a.bg === b.bg && a.tx === b.tx && a.ac === b.ac; }
+  function favMsg(t){ var m = $("favMsg"); m.textContent = t || ""; m.hidden = !t; }
+  function renderFavs(){
+    var box = $("favs"), cur = curStyle(); box.innerHTML = "";
+    favs.forEach(function(f, i){
+      var bg = pick(BG, f.bg), tx = pick(TX, f.tx), ac = "hsl(" + f.ac + " 85% 58%)";
+      var b = document.createElement("button"); b.className = "fav"; b.style.background = bg;
+      b.setAttribute("aria-pressed", same(f, cur) ? "true" : "false");
+      b.setAttribute("aria-label", favEdit ? "Supprimer le style " + (i + 1) : "Appliquer le style " + (i + 1));
+      b.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="' + tx + '" stroke-opacity=".18" stroke-width="3.5"/><circle cx="15" cy="15" r="11" fill="none" stroke="' + ac + '" stroke-width="3.5" stroke-dasharray="52 69" transform="rotate(-90 15 15)"/></svg><span style="color:' + tx + '">2:59</span>' + (favEdit ? '<i class="x" aria-hidden="true">×</i>' : '');
+      b.onclick = function(){
+        if (favEdit) { favs.splice(i, 1); saveFavs(); if (!favs.length) setFavEdit(false); renderFavs(); favMsg(""); return; }
+        setSliders(f); applyColors(true);
+      };
+      box.appendChild(b);
+    });
+    for (var k = favs.length; k < MAXF; k++) {
+      var e = document.createElement("button"); e.className = "fav-empty"; e.textContent = "Emplacement libre";
+      e.setAttribute("aria-label", "Enregistrer le style actuel");
+      e.onclick = addFav; box.appendChild(e);
+    }
+  }
+  function setFavEdit(on){ favEdit = on; $("favEdit").textContent = on ? "Terminé" : "Modifier"; $("favEdit").setAttribute("aria-pressed", on); renderFavs(); }
+  function addFav(){
+    var cur = curStyle();
+    if (favs.some(function(f){ return same(f, cur); })) { favMsg("Ce style est déjà dans tes préférés."); return; }
+    if (favs.length >= MAXF) { favMsg("3 styles maximum : touche Modifier pour en supprimer un."); return; }
+    favs.push(cur); saveFavs(); favMsg(""); renderFavs();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch(e){}
+  }
+  $("favAdd").onclick = addFav;
+  $("favEdit").onclick = function(){ setFavEdit(!favEdit); favMsg(""); };
+  window.__mfFavSync = renderFavs;
+  renderFavs();
   $("colorsBtn").onclick = function(){ $("palette").hidden = false; this.hidden = true; this.setAttribute("aria-expanded", "true"); $("palette").scrollIntoView({ behavior: "smooth", block: "end" }); };
   $("cClose").onclick = function(){ $("palette").hidden = true; $("colorsBtn").hidden = false; $("colorsBtn").setAttribute("aria-expanded", "false"); };
 

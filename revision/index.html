@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Révision APS">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex, nofollow">
+<title>Révision APS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--ink:#111827;--txt:#1F2937;--mut:#4B5563;--mut2:#6B7280;--line:#E5E7EB;--soft:#F3F4F6;--blue:#1D4ED8;--green:#15803D;--rose:#E11D48;--yellow:#FACC15;
+--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff;color:var(--txt);font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+button{font-family:inherit;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.hd{font-family:'Archivo Black',Inter,-apple-system,sans-serif;font-weight:400;color:var(--ink)}
+.screen{min-height:100vh;padding:calc(var(--sat) + 14px) 20px calc(var(--sab) + 28px);display:flex;flex-direction:column;gap:18px}
+.bar{display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--blue);padding:4px 0 8px}
+.bar h1{margin:0;flex:1;font-size:24px}
+.back{width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink)}
+.cap{font-size:12px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--mut)}
+.chip{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--ink);border-radius:8px;padding:2px 8px}
+.pill{font-size:10px;font-weight:800;letter-spacing:.5px;padding:1px 5px;border-radius:3px;vertical-align:1px}
+.p-c{background:#DBEAFE;color:var(--blue)}.p-o{background:#DCFCE7;color:var(--green)}.p-x{background:var(--yellow);color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-size:17px;font-weight:700;width:100%}
+.btn2{display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;border:1px solid #D1D5DB;background:#fff;color:var(--ink);font-size:15px;font-weight:700;width:100%}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px}
+.acc{border-left:3px solid var(--blue)}.acc.o{border-left-color:var(--green)}
+.entry{display:flex;flex-direction:column;gap:5px;padding-left:10px;border-left:3px solid var(--blue)}
+.entry.o{border-left-color:var(--green)}
+.entry .nm{font-size:16px;font-weight:800;color:var(--ink)}
+.entry p{margin:0}
+.def{font-size:15px;line-height:1.5}
+.lk{font-size:12.5px;line-height:1.45;color:var(--mut)}
+.lk b{color:#374151}.inf{color:#9CA3AF}
+.src{font-size:11.5px;color:var(--mut2)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;background:#fff;text-align:left}
+.tile b{font-size:15px;font-weight:800;color:var(--ink)}.tile span{font-size:12px;color:var(--mut)}
+.sheet-bg{position:fixed;inset:0;background:rgba(17,24,39,.35);display:flex;flex-direction:column;justify-content:flex-end;z-index:20}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:10px 16px calc(var(--sab) + 22px);max-height:80vh;overflow:auto}
+.sheet .grab{display:block;margin:0 auto 10px;width:40px;height:5px;border-radius:3px;background:#D1D5DB}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--soft);background:none;padding:0 4px;text-align:left;font-size:15px;font-weight:700}
+.opt small{font-size:12px;font-weight:500;color:var(--mut);white-space:nowrap}
+.opt.on{color:var(--blue)}
+.seg{display:flex;border:1px solid #D1D5DB;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;height:36px;border:0;border-radius:8px;font-size:13px;font-weight:700;background:transparent;color:#374151}
+.seg button.on{background:var(--blue);color:#fff}
+.dd{flex:1;min-width:0;height:44px;border:1px solid #D1D5DB;border-radius:10px;background:#fff;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;font-weight:700;color:var(--ink)}
+.dd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search{height:42px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;font-family:inherit;font-size:16px;width:100%}
+.letter{align-self:flex-start;font-family:'Archivo Black',Inter,sans-serif;font-size:18px;border:2px solid var(--ink);padding:0 10px;color:var(--ink);margin-top:6px;scroll-margin-top:12px}
+.rail{position:fixed;right:2px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;z-index:5}
+.rail button{border:0;background:none;width:22px;height:19px;font-size:11px;font-weight:700;color:var(--blue);padding:0}
+.reveal{height:44px;border:1px dashed #9CA3AF;border-radius:8px;background:#F9FAFB;color:var(--mut);font-size:13px;font-weight:600}
+.st{font-size:11px;font-weight:700;white-space:nowrap}
+.st-new{color:var(--mut)}.st-bad{color:#9F1239}.st-seen{color:var(--blue)}.st-ok{color:var(--green)}
+.prog{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.prog i{display:block;height:6px;background:var(--blue)}
+.two{display:flex;gap:8px}.two button{flex:1;height:56px;border:0;border-radius:12px;font-size:16px;font-weight:700}
+.bad{background:#FFE4E6;color:#9F1239}.good{background:#DCFCE7;color:#14532D}
+.chainbox{width:100%;border-radius:12px;background:var(--soft);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chainbox b{font-size:15px}.chainbox span{font-size:11.5px;color:var(--mut);text-align:right}
+.slot{width:100%;border-radius:12px;padding:12px 14px;text-align:center;font-size:16px;font-weight:700;border:2px dashed var(--blue);color:var(--blue)}
+.slot.ok{border:0;background:#DCFCE7;color:#14532D}
+.choice{width:100%;min-height:50px;border-radius:12px;font-size:15px;font-weight:600;text-align:left;padding:10px 16px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.choice.right{border-color:var(--green);background:#DCFCE7;color:#14532D}.choice.wrong{border-color:var(--rose);background:#FFE4E6;color:#9F1239}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .d{display:flex;flex-direction:column;align-items:center;gap:2px;height:56px}
+.cal .b{width:38px;height:38px;border-radius:19px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;background:var(--soft);color:var(--ink)}
+.cal .tag{font-size:9px;font-weight:700;letter-spacing:.3px;height:12px;line-height:12px;color:var(--mut2)}
+.lv{display:flex;align-items:center;height:18px}
+.lv .w{display:flex;align-items:center}.lv .w.f{flex:1}
+.lv .ln{flex:1;height:2px;margin:0 4px;background:var(--line)}
+.lv .dt{border-radius:50%;flex:0 0 auto;background:#fff;border:1.5px solid #D1D5DB}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sab) + 20px);background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;font-size:14px;z-index:30}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const EXAM = '2027-01-08', CONGRES = '2026-12-14', CAL_START = '2026-12-07', CAL_END = '2027-01-10';
+const KEY_LS = 'revaps.key', ST_LS = 'revaps.state';
+const LVL_COL = ['#2563EB', '#4F46E5', '#7C3AED', '#C026D3', '#E11D48', '#B91C1C'];
+const STATES = [['all', 'Tous les états'], ['new', 'Pas encore vus'], ['bad', 'À revoir'], ['seen', 'En cours'], ['ok', 'Maîtrisés']];
+const ST_LABEL = { new: 'Pas encore vu', bad: 'À revoir', seen: 'En cours', ok: 'Maîtrisé' };
+let D = null, BY = {}, TH = {}, S = null;
+const app = document.getElementById('app');
+
+/* ---------- utilitaires ---------- */
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => iso(new Date());
+const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const strip = (s) => s.replace(/<[^>]+>/g, '');
+const ICON_BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+const ICON_DOWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function rng(seed) { let h = 2166136261; for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; }; }
+function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- état (progression, sur l'iPhone seulement) ---------- */
+function loadState() {
+  try { S = JSON.parse(localStorage.getItem(ST_LS)) || {}; } catch (e) { S = {}; }
+  S.c = S.c || {}; S.ch = S.ch || {}; S.days = S.days || {}; S.plan = S.plan || {}; S.ui = S.ui || { mode: 'read', theme: 'all', st: 'all' };
+}
+function save() { try { localStorage.setItem(ST_LS, JSON.stringify(S)); } catch (e) {} }
+function rec(id) { return S.c[id] || (S.c[id] = {}); }
+function state(id) {
+  const r = (S.c[id] && S.c[id].r) || [];
+  if (!r.length) return S.c[id] && S.c[id].seen ? 'seen' : 'new';
+  const last = r[r.length - 1];
+  if (!last.ok) return 'bad';
+  const days = new Set(r.filter((x) => x.ok).map((x) => x.d));
+  return days.size >= 2 ? 'ok' : 'seen';
+}
+function markDay(kind) { const d = S.days[today()] || (S.days[today()] = {}); d[kind] = (d[kind] || 0) + 1; }
+function dayDone(day) { const d = S.days[day]; return !!d && ((d.card || 0) + (d.chain || 0) > 0 || (d.sec || 0) >= 180); }
+function answer(id, ok) {
+  const c = rec(id); c.r = c.r || []; c.r.push({ d: today(), ok: ok ? 1 : 0 }); c.seen = 1;
+  if (!ok) c.due = addDays(today(), 1);
+  else { const n = new Set(c.r.filter((x) => x.ok).map((x) => x.d)).size; c.due = addDays(today(), n >= 2 ? 6 : 2); }
+  markDay('card'); save();
+}
+setInterval(() => { if (S && document.visibilityState === 'visible') { const d = S.days[today()] || (S.days[today()] = {}); d.sec = (d.sec || 0) + 15; save(); } }, 15000);
+
+/* ---------- niveaux ---------- */
+function themeIds(t) { return D.concepts.filter((c) => c.t.includes(t)).map((c) => c.id); }
+function pctOk(ids) { return ids.length ? ids.filter((id) => state(id) === 'ok').length / ids.length : 0; }
+function levels(t) { return t === 'F' ? [0, 2, 4, 5] : [0, 1, 2, 3, 4, 5]; }
+function themeLevel(t) { const steps = levels(t).length - 1; return Math.floor(pctOk(themeIds(t)) * steps + 1e-9); }
+function globalPct() { return pctOk(D.concepts.map((c) => c.id)); }
+function globalLevel() { return Math.floor(globalPct() * 5 + 1e-9); }
+
+/* ---------- plan du jour ---------- */
+function prio(c) { return (c.x ? 4 : 0) + Math.min(c.t.length - 1, 3); }
+function buildPlan() {
+  const t = today();
+  if (S.plan.day === t && S.plan.ids) return S.plan;
+  const r = rng(t);
+  const due = D.concepts.filter((c) => { const x = S.c[c.id]; return x && x.r && x.r.length && x.due && x.due <= t; })
+    .sort((a, b) => (S.c[a.id].due < S.c[b.id].due ? -1 : 1)).slice(0, 12).map((c) => c.id);
+  const fresh = shuffle(D.concepts.filter((c) => !(S.c[c.id] && S.c[c.id].r && S.c[c.id].r.length)), r).sort((a, b) => prio(b) - prio(a));
+  const nNew = Math.max(6, 18 - due.length);
+  S.plan = { day: t, ids: due.concat(fresh.slice(0, nNew).map((c) => c.id)), nDue: due.length };
+  save(); return S.plan;
+}
+function planLeft() { const p = buildPlan(), t = today(); return p.ids.filter((id) => !((S.c[id] && S.c[id].r) || []).some((x) => x.d === t)); }
+
+/* ---------- navigation ---------- */
+let session = null, chainCur = null, sheet = null;
+function go(h) { location.hash = h; }
+window.addEventListener('hashchange', render);
+function render() {
+  if (!D) return;
+  const h = location.hash.replace('#', '') || 'home';
+  sheet = null;
+  window.scrollTo(0, 0);
+  const V = { home: vHome, cal: vCal, browse: vBrowse, test: vTestMenu, cards: vCards, chain: vChain, stats: vStats };
+  (V[h] || vHome)();
+}
+const bar = (title, extra) => `<div class="bar"><button class="back" aria-label="Retour" data-go="home">${ICON_BACK}</button><h1 class="hd">${title}</h1>${extra || ''}</div>`;
+app.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); } });
+
+/* ---------- accueil ---------- */
+function vHome() {
+  const t = today(), left = planLeft(), p = buildPlan();
+  const jj = diffDays(t, EXAM);
+  const dname = new Date().toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const monday = addDays(t, -((parse(t).getDay() + 6) % 7));
+  const week = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => {
+    const d = addDays(monday, i), done = dayDone(d), cur = d === t;
+    const st = done ? 'background:var(--green);color:#fff' : cur ? 'border:2px solid var(--blue)' : 'background:var(--soft)';
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:11px;font-weight:700;color:var(--mut)">${l}</span><span style="width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;${st}">${done ? '✓' : ''}</span></div>`;
+  }).join('');
+  const nDueLeft = left.filter((id) => S.c[id] && S.c[id].r && S.c[id].r.length).length;
+  const planTxt = left.length
+    ? `<span style="font-size:22px;font-weight:800;color:var(--ink)">${left.length} carte${left.length > 1 ? 's' : ''} · environ ${Math.max(1, Math.round(left.length * 0.5))} min</span>
+       <span style="font-size:13px;color:var(--mut)">${nDueLeft ? nDueLeft + ' à revoir, ' : ''}${left.length - nDueLeft} nouvelle${left.length - nDueLeft > 1 ? 's' : ''}.</span>`
+    : `<span style="font-size:22px;font-weight:800;color:var(--green)">Plan du jour terminé</span><span style="font-size:13px;color:var(--mut)">Tu peux t'arrêter là, ou continuer si tu en as envie.</span>`;
+  const gp = globalPct(), gl = globalLevel();
+  const pastille = jj > 0 ? `<button data-go="cal" aria-label="Voir le calendrier jusqu'à l'examen" style="border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:68px;height:68px;border-radius:34px;background:var(--ink);color:#fff;margin-bottom:4px"><span class="hd" style="color:#fff;font-size:19px;line-height:1">J-${jj}</span><span style="font-size:10px;color:#D1D5DB;margin-top:3px">8 janvier</span></button>`
+    : `<button data-go="cal" style="border:0;width:68px;height:68px;border-radius:34px;background:var(--rose);color:#fff;font-weight:800;font-size:13px">${jj === 0 ? 'Jour J' : 'Fini'}</button>`;
+  app.innerHTML = `<div class="screen">
+  <header style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--blue);padding-bottom:10px">
+    <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--rose)">${esc(dname)}</span><h1 class="hd" style="margin:0;font-size:32px;line-height:1.1">Aujourd'hui</h1></div>
+    ${pastille}
+  </header>
+  <section class="card acc" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;flex-direction:column;gap:4px"><span class="cap">Ton plan du jour</span>${planTxt}</div>
+    <button class="btn" id="start">${left.length ? 'Commencer' : 'Continuer'}</button>
+    <div style="display:flex;justify-content:space-between">${week}</div>
+  </section>
+  <section class="tiles">
+    ${tile('browse', 'Parcourir', 'Concepts et définitions', 'M4 6h16M4 12h16M4 18h10')}
+    ${tile('test', 'Me tester', 'Cartes de rappel', 'M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h5M9 13h5')}
+    ${tile('chain', 'Chaînons', 'Liens entre thèmes', 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1')}
+    ${tile('stats', 'Mon suivi', 'Niveaux et badges', 'M4 20V10M10 20V4M16 20v-7M22 20H2')}
+  </section>
+  <section style="display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cap">Maîtrise du cours</span><span class="hd" style="font-size:18px">${Math.round(gp * 100)} %</span></div>
+    <div style="height:10px;border-radius:5px;background:var(--line);overflow:hidden"><div style="width:${Math.max(gp * 100, 0)}%;height:10px;background:${LVL_COL[gl]}"></div></div>
+  </section></div>`;
+  document.getElementById('start').onclick = () => {
+    const ids = left.length ? left : moreCards();
+    startSession(ids, 'Plan du jour');
+  };
+}
+const tile = (to, n, s, d) => `<button class="tile" data-go="${to}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><b>${n}</b><span>${s}</span></button>`;
+function moreCards() {
+  const t = today(), r = rng(t + 'plus' + Math.random());
+  const pool = D.concepts.filter((c) => state(c.id) !== 'ok' && !((S.c[c.id] && S.c[c.id].r) || []).some((x) => x.d === t));
+  return shuffle(pool, r).sort((a, b) => prio(b) - prio(a)).slice(0, 10).map((c) => c.id);
+}
+
+/* ---------- calendrier ---------- */
+function vCal() {
+  const t = today();
+  let rows = '', d = CAL_START;
+  while (d <= CAL_END) {
+    const p = parse(d), n = p.getDate();
+    let style = 'background:var(--soft);color:var(--ink)', tag = '';
+    if (d === EXAM) { style = 'background:var(--rose);color:#fff;font-weight:800'; tag = '<span class="tag" style="color:var(--rose)">EXAMEN</span>'; }
+    else if (d > EXAM) style = 'background:none;color:#D1D5DB';
+    else if (dayDone(d)) style = 'background:var(--green);color:#fff';
+    else if (d === CONGRES) { style = 'background:var(--soft);color:var(--ink);border:1.5px dashed #6B7280'; tag = '<span class="tag">congrès</span>'; }
+    if (d === t && d !== EXAM) { style += ';box-shadow:0 0 0 2px #fff,0 0 0 4px var(--blue)'; if (!tag) tag = '<span class="tag">auj.</span>'; }
+    if (n === 1 && !tag) tag = '<span class="tag">janv.</span>';
+    rows += `<div class="d"><span class="b" style="${style}">${n}</span>${tag || '<span class="tag"></span>'}</div>`;
+    d = addDays(d, 1);
+  }
+  const L = (s, txt) => `<div style="display:flex;align-items:center;gap:8px;padding-top:10px"><span style="flex:0 0 14px;width:14px;height:14px;border-radius:7px;${s}"></span><span style="font-size:12px;color:#374151">${txt}</span></div>`;
+  app.innerHTML = `<div class="screen">${bar('Jusqu\'à l\'examen')}
+  <section style="display:flex;flex-direction:column;gap:8px">
+    <div class="cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x) => `<span style="text-align:center;font-size:11px;font-weight:700;color:var(--mut2)">${x}</span>`).join('')}</div>
+    <span style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--rose);padding:6px 0 2px">Décembre 2026 · janvier 2027</span>
+    <div class="cal">${rows}</div>
+  </section>
+  <section style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--soft)">
+    ${L('background:var(--green)', 'Révision faite')}${L('border:2px solid var(--blue)', 'Aujourd\'hui')}${L('border:1.5px dashed #6B7280;background:var(--soft)', 'Mini-congrès (poster)')}${L('background:var(--rose)', 'Examen, 8 janvier')}
+  </section></div>`;
+}
+
+/* ---------- parcourir ---------- */
+let seenObs = null;
+function vBrowse() {
+  const ui = S.ui;
+  const thName = ui.theme === 'all' ? 'Tous les thèmes' : TH[ui.theme];
+  const stName = STATES.find((x) => x[0] === ui.st)[1];
+  app.innerHTML = `<div class="screen" style="padding-right:28px;gap:10px">${bar('Concepts', '<span id="cnt" style="font-size:12px;color:var(--mut)"></span>')}
+  <input class="search" id="q" type="search" placeholder="Chercher un concept, un auteur…" autocomplete="off" value="${esc(ui.q || '')}">
+  <div style="display:flex;gap:8px"><button class="dd" id="ddT" style="flex:1.4"><span>${esc(thName)}</span>${ICON_DOWN}</button><button class="dd" id="ddS"><span>${esc(stName)}</span>${ICON_DOWN}</button></div>
+  <div class="seg"><button id="mR" class="${ui.mode === 'read' ? 'on' : ''}">Lire</button><button id="mH" class="${ui.mode === 'hide' ? 'on' : ''}">Cacher les définitions</button></div>
+  <div id="list" style="display:flex;flex-direction:column;gap:14px;padding-top:4px"></div></div>
+  <nav class="rail" id="rail" aria-label="Index alphabétique"></nav>`;
+  const q = document.getElementById('q');
+  q.oninput = () => { ui.q = q.value; save(); fillList(); };
+  document.getElementById('ddT').onclick = () => openSheet('Choisir un thème', [['all', 'Tous les thèmes', D.concepts.length]].concat(D.themes.map(([k, n]) => [k, n, themeIds(k).length])), ui.theme, (v) => { ui.theme = v; save(); vBrowse(); });
+  document.getElementById('ddS').onclick = () => openSheet('Afficher', STATES.map(([k, n]) => [k, n, k === 'all' ? '' : D.concepts.filter((c) => (ui.theme === 'all' || c.t.includes(ui.theme)) && state(c.id) === k).length]), ui.st, (v) => { ui.st = v; save(); vBrowse(); });
+  document.getElementById('mR').onclick = () => { ui.mode = 'read'; save(); vBrowse(); };
+  document.getElementById('mH').onclick = () => { ui.mode = 'hide'; save(); vBrowse(); };
+  fillList();
+}
+function entryHTML(c, hidden) {
+  const st = state(c.id), o = c.ty === 'o';
+  const th = c.t.map((t) => `<span class="chip">${esc(TH[t])}</span>`).join(' ');
+  const body = `<p class="def"><span class="pill ${o ? 'p-o' : 'p-c'}">${o ? 'OUTIL' : 'CONCEPT'}</span>${c.x ? ` <span class="pill p-x">EXAMEN 2025 · ${c.x}</span>` : ''} ${c.d}</p>${linksHTML(c)}<p class="src">${esc(c.s)}</p>`;
+  return `<article class="entry ${o ? 'o' : ''}" data-id="${c.id}">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="nm">${esc(c.n)}</span><span class="st st-${st}">${ST_LABEL[st]}</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px">${th}</div>
+    ${hidden ? `<button class="reveal" data-rev="${c.id}">Je me rappelle… puis touche pour voir</button><div class="hide" id="b-${c.id}">${body}</div>` : body}
+  </article>`;
+}
+function linksHTML(c) {
+  const f = (arr) => arr.map(([t, inf]) => inf ? `<span class="inf">${esc(t)} (déduction)</span>` : esc(t)).join(', ');
+  const parts = [];
+  if (c.vd.length) parts.push('<b>vient de</b> ' + f(c.vd));
+  if (c.ma.length) parts.push('<b>mène à</b> ' + f(c.ma));
+  return parts.length ? `<p class="lk">${parts.join(' · ')}</p>` : '';
+}
+function fillList() {
+  const ui = S.ui, q = norm(ui.q || '').trim();
+  const list = D.concepts.filter((c) => (ui.theme === 'all' || c.t.includes(ui.theme)) && (ui.st === 'all' || state(c.id) === ui.st)
+    && (!q || norm(c.n).includes(q) || norm(strip(c.d)).includes(q)));
+  document.getElementById('cnt').textContent = list.length;
+  let html = '', cur = '', letters = [];
+  for (const c of list) {
+    const L = norm(c.n)[0].toUpperCase().replace(/[^A-Z]/, '#');
+    if (L !== cur) { cur = L; letters.push(L); html += `<span class="letter" id="L-${L}">${L}</span>`; }
+    html += entryHTML(c, ui.mode === 'hide');
+  }
+  const el = document.getElementById('list');
+  el.innerHTML = html || '<p style="color:var(--mut);font-size:14px">Aucun concept ne correspond.</p>';
+  el.onclick = (e) => {
+    const b = e.target.closest('[data-rev]'); if (!b) return;
+    const id = b.dataset.rev; b.remove(); document.getElementById('b-' + id).classList.remove('hide');
+    rec(id).seen = 1; save();
+  };
+  document.getElementById('rail').innerHTML = letters.length > 3 ? letters.map((l) => `<button data-l="${l}">${l}</button>`).join('') : '';
+  document.getElementById('rail').onclick = (e) => { const b = e.target.closest('[data-l]'); if (b) document.getElementById('L-' + b.dataset.l).scrollIntoView({ block: 'start' }); };
+  if (seenObs) seenObs.disconnect();
+  if (ui.mode === 'read' && 'IntersectionObserver' in window) {
+    const timers = {};
+    seenObs = new IntersectionObserver((ents) => ents.forEach((en) => {
+      const id = en.target.dataset.id;
+      if (en.isIntersecting) timers[id] = setTimeout(() => { if (!(S.c[id] && S.c[id].seen)) { rec(id).seen = 1; save(); } }, 2500);
+      else clearTimeout(timers[id]);
+    }), { threshold: 0.6 });
+    el.querySelectorAll('.entry').forEach((x) => seenObs.observe(x));
+  }
+}
+function openSheet(title, opts, cur, cb) {
+  const bg = document.createElement('div');
+  bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet"><span class="grab"></span><div class="cap" style="padding:4px 4px 8px">${esc(title)}</div>${opts.map(([k, n, sub]) => `<button class="opt ${k === cur ? 'on' : ''}" data-k="${k}"><span>${esc(n)}</span><small>${sub === '' ? '' : sub}</small></button>`).join('')}</div>`;
+  bg.onclick = (e) => { const o = e.target.closest('[data-k]'); if (o) { bg.remove(); cb(o.dataset.k); } else if (e.target === bg) bg.remove(); };
+  document.body.appendChild(bg);
+}
+
+/* ---------- me tester ---------- */
+function vTestMenu() {
+  const left = planLeft();
+  const bad = D.concepts.filter((c) => state(c.id) === 'bad').map((c) => c.id);
+  const opt = (k, n, sub) => `<button class="opt" data-k="${k}"><span>${esc(n)}</span><small>${sub}</small></button>`;
+  app.innerHTML = `<div class="screen">${bar('Me tester')}
+  <div><div class="cap" style="padding:0 4px 4px">Que veux-tu revoir ?</div>
+  ${opt('plan', 'Plan du jour', left.length ? left.length + ' cartes' : 'terminé')}
+  ${opt('bad', 'Mes cartes à revoir', bad.length ? bad.length + ' cartes' : 'aucune')}
+  <div class="cap" style="padding:18px 4px 4px">Un thème</div>
+  ${D.themes.map(([k, n]) => opt('t:' + k, n, themeIds(k).filter((id) => state(id) !== 'ok').length + ' à apprendre')).join('')}
+  </div></div>`;
+  app.querySelector('.screen').onclick = (e) => {
+    const o = e.target.closest('[data-k]'); if (!o) return;
+    const k = o.dataset.k;
+    if (k === 'plan') startSession(left.length ? left : moreCards(), 'Plan du jour');
+    else if (k === 'bad') { if (bad.length) startSession(shuffle(bad.slice(), rng(today() + 'b')).slice(0, 20), 'À revoir'); }
+    else {
+      const t = k.slice(2), tt = today();
+      const ids = D.concepts.filter((c) => c.t.includes(t) && state(c.id) !== 'ok');
+      const due = ids.filter((c) => S.c[c.id] && S.c[c.id].due && S.c[c.id].due <= tt);
+      const rest = shuffle(ids.filter((c) => !due.includes(c)), rng(tt + t));
+      const pick = due.concat(rest).slice(0, 15).map((c) => c.id);
+      if (pick.length) startSession(pick, TH[t]);
+    }
+  };
+}
+function startSession(ids, label) {
+  if (!ids.length) return;
+  const lv = {}; D.themes.forEach(([k]) => { lv[k] = themeLevel(k); });
+  session = { q: ids.slice(), i: 0, label, back: false, again: new Set(), okN: 0, badN: 0, lv0: lv };
+  if (location.hash === '#cards') vCards(); else go('cards');
+}
+function vCards() {
+  if (!session) return go('home');
+  if (session.i >= session.q.length) return vEnd();
+  const id = session.q[session.i], c = BY[id], o = c.ty === 'o';
+  const total = session.q.length, pct = Math.round((session.i / total) * 100);
+  const th = c.t.map((t) => `<span class="chip">${esc(TH[t])}</span>`).join(' ');
+  app.innerHTML = `<div class="screen" style="min-height:100vh">
+  <div style="display:flex;align-items:center;gap:12px"><button class="back" data-go="home" aria-label="Fermer la session" style="margin-left:-10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="prog"><i style="width:${pct}%"></i></div><span style="font-size:14px;font-weight:600;color:var(--mut)">${session.i + 1} / ${total}</span></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${th}${c.x ? ` <span class="pill p-x" style="font-size:11px;padding:3px 8px">EXAMEN 2025 · ${c.x}</span>` : ''}</div>
+  <section class="card acc ${o ? 'o' : ''}" style="flex:1;display:flex;flex-direction:column;gap:14px;padding:22px">
+    <span class="pill ${o ? 'p-o' : 'p-c'}" style="align-self:flex-start">${o ? 'OUTIL' : 'CONCEPT'}</span>
+    <h1 class="hd" style="margin:0;font-size:28px;line-height:1.15">${esc(c.n)}</h1>
+    ${session.back ? `<p class="def" style="margin:0">${c.d}</p>${linksHTML(c)}<p class="src" style="margin:0">${esc(c.s)}</p><div style="flex:1"></div>
+      <div class="two"><button class="bad" id="no">À revoir</button><button class="good" id="yes">Je savais</button></div>`
+    : `<p style="margin:0;font-size:18px;line-height:1.45;font-weight:500">Qu'est-ce que c'est ? À quoi ça sert, et avec quoi c'est lié ?</p>
+      <p style="margin:0;font-size:14px;color:var(--mut)">Rappelle-toi la réponse, puis retourne la carte.</p><div style="flex:1"></div>`}
+  </section>
+  ${session.back ? '' : '<button class="btn" id="flip">Retourner la carte</button>'}</div>`;
+  if (!session.back) document.getElementById('flip').onclick = () => { session.back = true; vCards(); };
+  else {
+    document.getElementById('yes').onclick = () => { answer(id, true); session.okN++; next(); };
+    document.getElementById('no').onclick = () => { answer(id, false); session.badN++; if (!session.again.has(id)) { session.again.add(id); session.q.push(id); } next(); };
+  }
+}
+function next() { session.i++; session.back = false; vCards(); }
+function vEnd() {
+  const ups = D.themes.filter(([k]) => themeLevel(k) > session.lv0[k]).map(([k, n]) => {
+    const lv = themeLevel(k), col = LVL_COL[levels(k)[lv]];
+    return `<div style="display:flex;align-items:center;gap:12px"><span style="width:18px;height:18px;border-radius:50%;background:${col};box-shadow:0 0 0 3px #fff,0 0 0 4.5px ${col}"></span><span style="font-size:15px;font-weight:700">${esc(n)} · nouveau palier</span></div>`;
+  }).join('');
+  app.innerHTML = `<div class="screen">${bar('Session terminée')}
+  <section class="card acc" style="display:flex;flex-direction:column;gap:6px">
+    <span class="cap">${esc(session.label)}</span>
+    <span style="font-size:22px;font-weight:800;color:var(--ink)">${session.okN} je savais · ${session.badN} à revoir</span>
+    <span style="font-size:13px;color:var(--mut)">Les cartes « à revoir » reviendront demain.</span>
+  </section>
+  ${ups ? `<section style="display:flex;flex-direction:column;gap:12px"><span class="cap" style="color:var(--rose)">Badges</span>${ups}</section>` : ''}
+  <button class="btn" data-go="home">Retour à l'accueil</button>
+  <button class="btn2" data-go="stats">Voir mon suivi</button></div>`;
+  session = null;
+}
+
+/* ---------- chaînons ---------- */
+function pickChain() {
+  const r = rng(today() + 'ch' + Object.keys(S.ch).length + Math.random());
+  const pool = D.chainons.filter((x) => !(S.ch[x.c] && S.ch[x.c].ok));
+  const src = pool.length ? pool : D.chainons;
+  const trans = src.filter((x) => x.trans);
+  const from = trans.length && r() < 0.7 ? trans : src;
+  const ch = from[Math.floor(r() * from.length)];
+  return { ch, opts: shuffle([ch.c].concat(ch.l), r), picked: null };
+}
+function vChain() {
+  if (!chainCur || chainCur.picked && chainCur.done) chainCur = pickChain();
+  const { ch, opts, picked } = chainCur, c = BY[ch.c];
+  const box = (t) => { const m = t.match(/^(.*) \(([^()]*)\)$/); return m && D.themes.some(([, n]) => m[2].includes(n)) ? `<div class="chainbox"><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>` : `<div class="chainbox"><b>${esc(t)}</b></div>`; };
+  const arrow = '<svg width="20" height="22" viewBox="0 0 20 28" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v22M4 18l6 6 6-6"/></svg>';
+  const ok = picked === ch.c;
+  const btns = opts.map((id) => {
+    let cls = '';
+    if (picked) { if (id === ch.c) cls = 'right'; else if (id === picked) cls = 'wrong'; }
+    return `<button class="choice ${cls}" data-pick="${id}" ${picked ? 'disabled' : ''}>${esc(BY[id].n)}</button>`;
+  }).join('');
+  const inf = ch.ai || ch.bi;
+  app.innerHTML = `<div class="screen" style="gap:14px">${bar('Chaînons')}
+  <span style="font-size:13px;color:var(--mut);margin-top:-6px">Quel concept relie les deux ?</span>
+  ${ch.trans ? '<span class="chip" style="align-self:flex-start">Lien entre deux thèmes</span>' : ''}
+  <section class="card acc" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px">
+    ${box(ch.a)}${arrow}<div class="slot ${picked ? 'ok' : ''}">${picked ? esc(c.n) : '?'}</div>${arrow}${box(ch.b)}
+  </section>
+  ${picked ? `<p style="margin:0;font-size:14px;font-weight:700;color:${ok ? 'var(--green)' : '#9F1239'}">${ok ? 'Exact.' : 'Tu avais choisi « ' + esc(BY[picked].n) + ' ».'}</p>
+    ${entryHTML(c, false)}
+    ${inf ? '<div style="background:var(--soft);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45">Un des deux liens de ce chaînon est une <b>déduction</b> du glossaire, pas une affirmation du cours : à présenter comme telle.</div>' : ''}
+    <button class="btn" id="nx">Chaînon suivant</button>`
+    : `<div style="display:flex;flex-direction:column;gap:8px">${btns}</div>`}
+  </div>`;
+  if (!picked) app.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => {
+    chainCur.picked = b.dataset.pick;
+    S.ch[ch.c] = { ok: b.dataset.pick === ch.c ? 1 : 0, d: today() };
+    rec(ch.c).seen = 1; markDay('chain'); save(); vChain();
+  });
+  else document.getElementById('nx').onclick = () => { chainCur = null; vChain(); };
+}
+
+/* ---------- suivi ---------- */
+function vStats() {
+  const gp = globalPct(), gl = globalLevel(), C = 2 * Math.PI * 66;
+  const rows = D.themes.map(([k, n]) => {
+    const map = levels(k), lv = themeLevel(k);
+    const steps = map.map((ci, i) => {
+      const got = i <= lv, cur = i === lv, sz = cur ? 16 : 12, col = LVL_COL[ci];
+      const dot = got ? `width:${sz}px;height:${sz}px;background:${col};border:0;${cur ? `box-shadow:0 0 0 3px #fff,0 0 0 4.5px ${col}` : ''}` : `width:${sz}px;height:${sz}px`;
+      return `<div class="w ${i ? 'f' : ''}">${i ? `<span class="ln" style="${got ? 'background:' + col : ''}"></span>` : ''}<span class="dt" style="${dot}"></span></div>`;
+    }).join('');
+    return `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--ink)">${esc(n)}</span><div class="lv">${steps}</div></div>`;
+  }).join('');
+  app.innerHTML = `<div class="screen" style="gap:22px;padding-left:24px;padding-right:24px">${bar('Mon suivi')}
+  <section style="display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:6px">
+    <div style="position:relative;width:148px;height:148px">
+      <svg width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="Maîtrise du cours : ${Math.round(gp * 100)} %"><circle cx="74" cy="74" r="66" fill="none" stroke="#EEF0F3" stroke-width="7"/>${gp > 0 ? `<circle cx="74" cy="74" r="66" fill="none" stroke="${LVL_COL[gl]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(gp * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 74 74)"/>` : ''}</svg>
+      <span class="hd" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px">${Math.round(gp * 100)} %</span>
+    </div>
+    <span style="font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--rose)">Maîtrise du cours</span>
+    <span style="font-size:12px;color:var(--mut2)">Chaque thème pèse selon sa quantité de matière</span>
+  </section>
+  <section style="display:flex;flex-direction:column;gap:18px">${rows}</section>
+  <p style="font-size:11.5px;color:var(--mut2);line-height:1.5;margin:0">Un concept est maîtrisé après deux « Je savais » donnés deux jours différents.</p></div>`;
+}
+
+/* ---------- déverrouillage ---------- */
+const b64 = { enc: (u8) => btoa(String.fromCharCode(...u8)), dec: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
+async function decryptWith(key, blob) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64.dec(blob.iv) }, key, b64.dec(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function keyFromCode(code, blob) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64.dec(blob.salt), iterations: blob.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+}
+const cleanCode = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+function lockScreen(blob, msg) {
+  app.innerHTML = `<div class="screen" style="justify-content:center;gap:16px;min-height:90vh">
+  <span style="font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--rose)">LPSYS2841 · Révision</span>
+  <h1 class="hd" style="margin:0;font-size:30px;border-bottom:3px solid var(--blue);padding-bottom:8px">Glossaire</h1>
+  <label for="code" style="font-size:14px;color:var(--mut)">Tape ton code une seule fois : l'iPhone s'en souviendra.</label>
+  <input id="code" class="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx">
+  <button class="btn" id="go">Déverrouiller</button>
+  <p id="err" style="margin:0;font-size:13px;color:#9F1239;min-height:18px">${msg || ''}</p></div>`;
+  const run = async () => {
+    const btn = document.getElementById('go'); btn.textContent = 'Vérification…'; btn.disabled = true;
+    try {
+      const key = await keyFromCode(cleanCode(document.getElementById('code').value), blob);
+      const data = await decryptWith(key, blob);
+      const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+      localStorage.setItem(KEY_LS, b64.enc(raw));
+      start(data);
+    } catch (e) { lockScreen(blob, 'Ce code ne fonctionne pas. Vérifie-le et réessaie.'); }
+  };
+  document.getElementById('go').onclick = run;
+  document.getElementById('code').onkeydown = (e) => { if (e.key === 'Enter') run(); };
+}
+function start(data) {
+  D = data; BY = {}; TH = {};
+  D.concepts.forEach((c) => { BY[c.id] = c; });
+  D.themes.forEach(([k, n]) => { TH[k] = n; });
+  loadState(); render();
+}
+async function boot() {
+  let blob;
+  try { blob = await (await fetch('data.enc', { cache: 'no-cache' })).json(); }
+  catch (e) { app.innerHTML = '<div class="screen"><p>Impossible de charger le glossaire. Vérifie ta connexion et rouvre l\'app.</p></div>'; return; }
+  const k = localStorage.getItem(KEY_LS);
+  if (k) {
+    try { const key = await crypto.subtle.importKey('raw', b64.dec(k), 'AES-GCM', true, ['decrypt']); return start(await decryptWith(key, blob)); }
+    catch (e) { localStorage.removeItem(KEY_LS); }
+  }
+  lockScreen(blob);
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+boot();
+</script>
+</body>
+</html>

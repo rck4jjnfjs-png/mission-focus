@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<rect width="1024" height="1024" fill="#F4F2EC"/>
+<rect x="250" y="190" width="524" height="680" rx="54" fill="#fff" stroke="#14213D" stroke-width="30"/>
+<rect x="400" y="150" width="224" height="96" rx="30" fill="#14213D"/>
+<text x="512" y="420" text-anchor="middle" font-family="Helvetica, Arial" font-weight="900" font-size="170" fill="#14213D">VLT</text>
+<g fill="none" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+<path d="M330 560 L372 600 L440 530" stroke="#00A86B"/><path d="M480 565 H690" stroke="#14213D"/>
+<path d="M330 700 L372 740 L440 670" stroke="#00A86B"/><path d="M480 705 H690" stroke="#14213D"/></g>
+</svg>

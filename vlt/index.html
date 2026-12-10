@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="VLT Terrain">
+<meta name="theme-color" content="#F4F2EC">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>VLT Terrain</title>
+<style>
+:root{
+  --bg:#F4F2EC; --card:#FFFFFF; --ink:#14213D; --ink2:#3C4660; --muted:#8B8F9C;
+  --line:rgba(20,33,61,.10); --green:#00A86B; --green-d:#008556; --green-soft:#E3F4EC;
+  --warn:#C9740A; --warn-soft:#FBF0DF; --danger:#C8322B; --radius:18px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.35}
+body{min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--ink)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.file-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+
+/* Barre de navigation */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 10px;background:rgba(244,242,236,.86);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:.5px solid transparent;padding-top:var(--safe-t);height:calc(52px + var(--safe-t))}
+.bar.scrolled{border-bottom-color:var(--line)}
+.bar .t{font-weight:600;font-size:17px;position:absolute;left:50%;transform:translateX(-50%);bottom:15px;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.bar .l,.bar .r{display:flex;align-items:center;gap:2px;color:var(--green-d);font-size:17px;min-width:44px;min-height:44px;padding:0 6px}
+.bar .r{justify-content:flex-end;font-weight:600}
+.bar .l svg{width:24px;height:24px;margin-left:-6px}
+
+/* Accueil */
+.hero{padding:calc(26px + var(--safe-t)) 0 8px}
+.hero .kicker{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green-d)}
+.hero h1{font-size:36px;line-height:1.05;letter-spacing:-.02em;margin:6px 0 6px;font-weight:800}
+.hero p{margin:0;color:var(--ink2);font-size:16px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start}
+.round-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:0 1px 2px rgba(20,33,61,.08);color:var(--ink)}
+.big-new{display:flex;align-items:center;gap:16px;width:100%;margin:22px 0 26px;padding:18px 20px;border-radius:22px;background:var(--ink);color:#fff;text-align:left;box-shadow:0 10px 24px -12px rgba(20,33,61,.6);transition:transform .15s}
+.big-new:active{transform:scale(.98)}
+.big-new .ico{width:50px;height:50px;border-radius:15px;background:var(--green);display:grid;place-items:center}
+.big-new .ico svg{width:28px;height:28px;stroke-width:2.4}
+.big-new b{display:block;font-size:19px}
+.big-new span{font-size:14px;opacity:.72}
+.search{display:flex;align-items:center;gap:8px;background:rgba(20,33,61,.06);border-radius:12px;padding:0 12px;height:40px;color:var(--muted);margin-bottom:14px}
+.search input{border:0;background:none;outline:none;flex:1;font-size:16px;height:100%}
+.sec-title{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}
+.list{background:var(--card);border-radius:var(--radius);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;text-align:left;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:72px;right:0;border-top:.5px solid var(--line)}
+.row:active{background:rgba(20,33,61,.04)}
+.row .date{width:42px;text-align:center;flex:none;line-height:1.05}
+.row .date b{display:block;font-size:22px;font-weight:700}
+.row .date span{font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.row .main{flex:1;min-width:0}
+.row .main b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .main span{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{color:#C4C4C9}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:var(--green-soft);color:var(--green-d);vertical-align:1px}
+.pill.demo{background:var(--warn-soft);color:var(--warn)}
+.empty{text-align:center;color:var(--muted);padding:40px 24px;font-size:15px}
+.empty .art{width:84px;height:84px;margin:0 auto 14px;border-radius:26px;background:var(--card);display:grid;place-items:center;color:var(--green)}
+.empty .art svg{width:40px;height:40px}
+
+/* Formulaires */
+.group{background:var(--card);border-radius:var(--radius);padding:4px 16px;margin:12px 0}
+.fld{display:block;padding:12px 0}
+.fld+.fld{border-top:.5px solid var(--line)}
+.fld>span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px;letter-spacing:.01em}
+.fld>span em{font-style:normal;font-weight:400}
+.fld input,.fld textarea,.fld select{width:100%;border:0;outline:none;background:none;font-size:17px;padding:2px 0;-webkit-appearance:none;appearance:none}
+.fld textarea{resize:none;min-height:84px;line-height:1.4}
+.fld input::placeholder,.fld textarea::placeholder{color:#B5B7BF}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:99px;background:rgba(20,33,61,.06);font-size:15px;font-weight:500;white-space:nowrap;min-height:36px}
+.chip.on{background:var(--ink);color:#fff}
+.chip.add{color:var(--green-d);background:var(--green-soft)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:16px;font-weight:600;font-size:17px;padding:0 18px}
+.btn.primary{background:var(--green);color:#fff;box-shadow:0 8px 20px -10px rgba(0,133,86,.7)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.soft{background:var(--card);color:var(--ink)}
+.btn.link{color:var(--green-d);min-height:44px}
+.btn.danger{color:var(--danger);background:transparent;min-height:48px}
+.btn:active{opacity:.85}
+.btn[disabled]{opacity:.45}
+.stack>*+*{margin-top:10px}
+.pad-b{height:calc(120px + var(--safe-b))}
+
+/* En-tête de visite */
+.vhead{padding:10px 2px 4px}
+.vhead .kicker{font-size:13px;font-weight:600;color:var(--green-d);letter-spacing:.06em;text-transform:uppercase}
+.vhead h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:4px 0 4px;line-height:1.1}
+.vhead p{margin:0;color:var(--ink2);font-size:15px}
+.stats{display:flex;gap:8px;margin:16px 0 6px}
+.stat{flex:1;background:var(--card);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-weight:700;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+
+/* Fil des constats */
+.timeline{list-style:none;margin:8px 0 0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:19px;top:22px;bottom:22px;width:2px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 11px)}
+.tl{position:relative;display:flex;gap:14px;padding:8px 0;width:100%;text-align:left}
+.tl .num{position:relative;z-index:1;flex:none;width:40px;height:40px;border-radius:50%;background:var(--card);border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:16px}
+.tl.done .num{background:var(--ink);color:#fff}
+.tl .body{flex:1;min-width:0;background:var(--card);border-radius:var(--radius);padding:12px 14px;transition:transform .15s}
+.tl:active .body{transform:scale(.985)}
+.tl .ttl{font-weight:600;font-size:17px}
+.tl .ttl.ph{color:var(--muted);font-style:italic;font-weight:500}
+.tl .loc{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--ink2);margin-top:2px}
+.tl .loc svg{width:15px;height:15px}
+.thumbs{display:flex;gap:6px;margin-top:10px;overflow:hidden}
+.thumbs img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#E9E7E0;flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(20,33,61,.07);color:var(--ink2)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* Dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + var(--safe-b));background:linear-gradient(rgba(244,242,236,0),rgba(244,242,236,.96) 30%);}
+.dock .in{max-width:640px;margin:0 auto;display:flex;gap:10px;align-items:stretch}
+.cta{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;border-radius:20px;background:var(--green);color:#fff;font-weight:700;font-size:18px;box-shadow:0 12px 26px -12px rgba(0,133,86,.85);position:relative;cursor:pointer;transition:transform .15s}
+.cta:active{transform:scale(.97)}
+.cta svg{width:28px;height:28px;stroke-width:2.2}
+.side{width:64px;min-height:64px;border-radius:20px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink);box-shadow:0 1px 2px rgba(20,33,61,.08)}
+.side svg{width:24px;height:24px}
+
+/* Éditeur de constat */
+.photos{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 6px;scrollbar-width:none}
+.photos::-webkit-scrollbar{display:none}
+.photos .ph{flex:none;width:108px;height:108px;border-radius:16px;overflow:hidden;background:#E9E7E0;position:relative}
+.photos .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.photos .add{flex:none;width:108px;height:108px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;position:relative;cursor:pointer}
+.photos .add.cam{background:var(--green);color:#fff}
+.photos .add.gal{background:var(--card);color:var(--ink2)}
+.photos .add svg{width:30px;height:30px}
+.dictate{display:inline-flex;align-items:center;gap:8px;margin:6px 0 4px;padding:9px 14px;border-radius:99px;background:var(--green-soft);color:var(--green-d);font-weight:600;font-size:15px}
+.dictate svg{width:18px;height:18px}
+.hint{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.action{background:var(--card);border-radius:var(--radius);padding:12px 16px 6px;margin:12px 0;position:relative}
+.action .ah{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+.action .rm{color:var(--muted);padding:6px;margin:-6px}
+.seg{display:flex;background:rgba(20,33,61,.06);border-radius:10px;padding:2px;margin:4px 0 8px}
+.seg button{flex:1;padding:8px 4px;border-radius:8px;font-size:14px;font-weight:500;color:var(--ink2)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(20,33,61,.15)}
+.two{display:flex;gap:14px}
+.two>.fld{flex:1;border-top:.5px solid var(--line)}
+.two>.fld+.fld{border-top:.5px solid var(--line)}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + var(--safe-b));background:linear-gradient(rgba(244,242,236,0),rgba(244,242,236,.96) 30%)}
+.savebar .in{max-width:640px;margin:0 auto}
+
+/* Rapport */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin:12px 0}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--ink2);font-size:15px}
+.ready{display:flex;align-items:center;gap:14px}
+.ready .doc{width:48px;height:58px;border-radius:8px;background:#fff;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--danger);flex:none}
+.warnlist{margin:8px 0 0;padding:0;list-style:none}
+.warnlist li{font-size:14px;color:var(--warn);padding:3px 0}
+.preview{background:#fff;border-radius:12px;padding:18px;margin:12px 0 0;box-shadow:0 1px 3px rgba(20,33,61,.08);overflow:hidden}
+
+/* Visionneuse, toast, chargement */
+.viewer{position:fixed;inset:0;z-index:60;background:rgba(10,14,24,.94);display:flex;flex-direction:column;padding:calc(10px + var(--safe-t)) 16px calc(16px + var(--safe-b))}
+.viewer .img{flex:1;display:grid;place-items:center;min-height:0}
+.viewer img{max-width:100%;max-height:100%;border-radius:10px}
+.viewer .vb{display:flex;gap:10px}
+.viewer .vb .btn{background:rgba(255,255,255,.12);color:#fff}
+.viewer .vb .btn.del{color:#FF8A80}
+#toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translate(-50%,20px);opacity:0;z-index:80;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:500;transition:all .25s;max-width:88vw;text-align:center;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#busy{position:fixed;inset:0;z-index:90;background:rgba(244,242,236,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;place-items:center}
+#busy.show{display:grid}
+#busy .b{background:var(--card);border-radius:20px;padding:22px 26px;text-align:center;box-shadow:0 10px 30px rgba(20,33,61,.15);font-weight:600}
+.spin{width:30px;height:30px;border:3px solid var(--green-soft);border-top-color:var(--green);border-radius:50%;margin:0 auto 12px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fade{animation:fd .22s ease-out}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ver{text-align:center;font-size:12px;color:var(--muted);margin:26px 0 10px}
+.editrow{display:flex;align-items:center;gap:10px;padding:10px 0}
+.editrow+.editrow{border-top:.5px solid var(--line)}
+.editrow span{flex:1}
+.editrow button{color:var(--danger);font-size:14px;font-weight:600;padding:6px}
+.addrow{display:flex;gap:8px;padding:10px 0;border-top:.5px solid var(--line)}
+.addrow input{flex:1;border:0;outline:none;background:rgba(20,33,61,.05);border-radius:10px;padding:8px 12px;font-size:16px}
+.addrow button{color:var(--green-d);font-weight:600;padding:0 8px}
+
+/* Rapport (aperçu dans l'app et fichier HTML autonome) */
+.rp{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1D1D1F;font-size:14px;line-height:1.45}
+.rp .rp-org{font-size:12px;color:#6E6E76}
+.rp .rp-org b{color:#14213D;font-size:13px}
+.rp h1{font-size:24px;line-height:1.15;margin:18px 0 6px;color:#14213D}
+.rp .rp-acc{width:44px;height:3px;background:#00A86B;margin:8px 0 14px}
+.rp table.rp-info{width:100%;border-collapse:collapse;margin:6px 0 10px}
+.rp table.rp-info td{padding:7px 0;border-bottom:1px solid #E6E7EB;vertical-align:top}
+.rp table.rp-info td:first-child{color:#6E6E76;width:42%;font-size:13px}
+.rp .rp-demo{background:#FBF0DF;color:#9A5600;padding:8px 10px;border-radius:6px;font-weight:600;font-size:13px;margin:10px 0}
+.rp h2{font-size:18px;color:#14213D;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid #00A86B}
+.rp .rp-c{padding:12px 0 16px;border-bottom:1px solid #E6E7EB;page-break-inside:avoid}
+.rp .rp-ct{display:flex;gap:10px;align-items:baseline}
+.rp .rp-n{flex:none;background:#00A86B;color:#fff;font-weight:700;font-size:12px;border-radius:5px;padding:2px 7px}
+.rp .rp-ct b{font-size:16px;color:#14213D}
+.rp .rp-loc{color:#6E6E76;font-size:13px;margin:3px 0 8px}
+.rp .rp-l{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6E6E76;margin:10px 0 3px}
+.rp .rp-ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.rp .rp-ph img{max-width:100%;max-height:340px;width:auto;height:auto;border:1px solid #E6E7EB;border-radius:4px;flex:0 1 auto}
+.rp .rp-ph.multi img{max-width:calc(50% - 4px);max-height:260px}
+.rp ul.rp-act{margin:2px 0 0;padding-left:18px}
+.rp ul.rp-act li{margin:3px 0}
+.rp .rp-meta{color:#6E6E76;font-size:12px}
+.rp .rp-muted{color:#8B8F9C;font-style:italic}
+.rp table.rp-plan{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.rp table.rp-plan th{background:#14213D;color:#fff;text-align:left;padding:6px;font-weight:600}
+.rp table.rp-plan td{padding:6px;border-bottom:1px solid #E6E7EB;vertical-align:top}
+.rp .rp-foot{margin-top:22px;font-size:11px;color:#8B8F9C}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="busy"><div class="b"><div class="spin"></div><div id="busyTxt">Un instant…</div></div></div>
+<script src="jspdf.umd.min.js"></script>
+<script src="jspdf.plugin.autotable.min.js"></script>
+<script>
+'use strict';
+const APP_VERSION = 'VLT terrain prototype 1';
+
+/* ---------- Icônes ---------- */
+const P = {
+  camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', back:'<path d="M15 5l-7 7 7 7"/>', chev:'<path d="M9 5l7 7-7 7"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>',
+  doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+  share:'<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 11v9h14v-9"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  clip:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10l1.5 1.5 3-3M8.5 15l1.5 1.5 3-3"/>',
+  open:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>',
+  code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>'
+};
+const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24">${P[n]}</svg>`;
+
+/* ---------- Utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const parseD = s => { if (!s) return null; const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmtLong = s => { const d = parseD(s); return d ? d.toLocaleDateString('fr-BE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) : ''; };
+const fmtD = s => { const d = parseD(s); return d ? d.toLocaleDateString('fr-BE', {day:'numeric', month:'long', year:'numeric'}) : ''; };
+const fmtShort = s => { const d = parseD(s); return d ? d.toLocaleDateString('fr-BE', {day:'2-digit', month:'2-digit', year:'numeric'}) : ''; };
+const fileSafe = s => String(s || '').normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim();
+const fmtSize = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' Ko' : (b / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+const plural = (n, a, b) => `${n} ${n > 1 ? b : a}`;
+function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms); }
+function busy(on, txt) { $('#busy').classList.toggle('show', !!on); if (txt) $('#busyTxt').textContent = txt; }
+
+/* ---------- Stockage (IndexedDB, dans l'iPhone) ---------- */
+let _db;
+function db() {
+  if (!_db) _db = new Promise((res, rej) => {
+    const r = indexedDB.open('vlt-terrain', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('visits', {keyPath:'id'}); d.createObjectStore('photos', {keyPath:'id'}); d.createObjectStore('kv'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return _db;
+}
+async function tx(store, mode, fn) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction(store, mode); const s = t.objectStore(store); let out; const r = fn(s);
+    if (r) r.onsuccess = () => { out = r.result; };
+    t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  });
+}
+const idb = {
+  get: (s, k) => tx(s, 'readonly', st => st.get(k)),
+  all: s => tx(s, 'readonly', st => st.getAll()),
+  put: (s, v, k) => tx(s, 'readwrite', st => k === undefined ? st.put(v) : st.put(v, k)),
+  del: (s, k) => tx(s, 'readwrite', st => st.delete(k))
+};
+
+const DEFAULTS = {
+  conseiller: 'Sébastien Debrulle',
+  organisation: 'Zone de police Montgomery',
+  entete: 'Service interne pour la prévention et la protection au travail (SIPPT)',
+  services: ['Infrastructure', 'Logistique', 'SIPPT', 'ICT', 'Responsable du bâtiment', 'Entretien / nettoyage', 'Autre service'],
+  batiments: ['Maison de police Etterbeek', 'Antenne Etterbeek', 'WSP', 'WSL', 'Monty House'],
+  objets: ['VLT périodique', 'Visite suite à un signalement', 'Visite après travaux', 'Visite avec le CPPT']
+};
+const PRIOS = ['Basse', 'Moyenne', 'Haute'];
+const STATUTS = ['À attribuer', 'À réaliser', 'En cours', 'En attente', 'Réalisée', 'Clôturée'];
+
+const S = { settings: null, visits: [], visit: null, cid: null, view: 'home', search: '', pdf: null, editingVisit: false, viewer: null };
+
+async function loadAll() {
+  const st = await idb.get('kv', 'settings');
+  S.settings = Object.assign({}, DEFAULTS, st || {});
+  S.visits = (await idb.all('visits')) || [];
+}
+const saveSettings = () => idb.put('kv', S.settings, 'settings');
+
+let _saveT = null;
+function touchVisit() { if (!S.visit) return; S.visit.updatedAt = Date.now(); S.pdf = null; clearTimeout(_saveT); _saveT = setTimeout(flushSave, 250); }
+async function flushSave() {
+  clearTimeout(_saveT); _saveT = null;
+  if (!S.visit) return;
+  try { await idb.put('visits', JSON.parse(JSON.stringify(S.visit))); }
+  catch (e) { toast('Erreur de sauvegarde : ' + e.message, 5000); }
+  const i = S.visits.findIndex(v => v.id === S.visit.id); if (i >= 0) S.visits[i] = S.visit; else S.visits.push(S.visit);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+window.addEventListener('pagehide', flushSave);
+
+/* ---------- Photos ---------- */
+const urlCache = new Map();
+async function photoURL(id) {
+  if (urlCache.has(id)) return urlCache.get(id);
+  const p = await idb.get('photos', id); if (!p) return '';
+  const u = URL.createObjectURL(new Blob([p.data], {type: p.type || 'image/jpeg'})); urlCache.set(id, u); return u;
+}
+function hydrate() { document.querySelectorAll('img[data-photo]').forEach(async img => { const u = await photoURL(img.dataset.photo); if (u) img.src = u; }); }
+async function processImage(file) {
+  const src = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('image illisible')); i.src = src; });
+    const max = 1600; let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, max / Math.max(w, h));
+    w = Math.round(w * k); h = Math.round(h * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.78));
+    return { data: await blob.arrayBuffer(), type: 'image/jpeg', w, h };
+  } finally { URL.revokeObjectURL(src); }
+}
+async function addPhotos(files, constat) {
+  if (!files || !files.length) return;
+  busy(true, files.length > 1 ? 'Ajout des photos…' : 'Ajout de la photo…');
+  try {
+    for (const f of files) {
+      const p = await processImage(f); p.id = uid(); p.visitId = S.visit.id;
+      await idb.put('photos', p); constat.photos.push(p.id);
+    }
+    touchVisit(); await flushSave();
+  } catch (e) { toast('Photo non enregistrée : ' + e.message, 5000); }
+  finally { busy(false); }
+}
+async function deletePhoto(id) {
+  const c = curC(); if (!c) return;
+  c.photos = c.photos.filter(x => x !== id); await idb.del('photos', id);
+  if (urlCache.has(id)) { URL.revokeObjectURL(urlCache.get(id)); urlCache.delete(id); }
+  touchVisit();
+}
+
+/* ---------- Modèle ---------- */
+const newAction = () => ({ id: uid(), service: '', texte: '', priorite: '', echeance: '', statut: 'À attribuer' });
+const newConstat = () => ({ id: uid(), titre: '', localisation: '', description: '', risque: '', photos: [], actions: [newAction()], createdAt: Date.now() });
+const curC = () => S.visit && S.visit.constats.find(c => c.id === S.cid);
+const validActions = c => c.actions.filter(a => (a.texte || '').trim() || a.service);
+const isEmptyC = c => !c.photos.length && !c.titre.trim() && !c.localisation.trim() && !c.description.trim() && !(c.risque || '').trim() && !validActions(c).length;
+function missing(c) {
+  const m = []; if (!c.titre.trim()) m.push('intitulé'); if (!c.localisation.trim()) m.push('localisation');
+  const va = validActions(c); if (!va.length) m.push('action'); else if (va.some(a => !a.service)) m.push('service');
+  return m;
+}
+const statsHTML = v => { const n = [v.constats.length, countPhotos(v), countActions(v)]; return `<div class="stats">${[['constat','constats'],['photo','photos'],['action','actions']].map((w, i) => `<div class="stat"><b>${n[i]}</b><span>${n[i] > 1 ? w[1] : w[0]}</span></div>`).join('')}</div>`; };
+const countPhotos = v => v.constats.reduce((n, c) => n + c.photos.length, 0);
+const countActions = v => v.constats.reduce((n, c) => n + validActions(c).length, 0);
+
+/* ---------- Rendu ---------- */
+function render(keepScroll) {
+  const y = window.scrollY;
+  const app = $('#app');
+  const V = { home: vHome, newVisit: vVisitForm, visit: vVisit, constat: vConstat, report: vReport, settings: vSettings }[S.view] || vHome;
+  app.innerHTML = V();
+  if (S.viewer) app.insertAdjacentHTML('beforeend', vViewer());
+  hydrate();
+  if (S.view === 'report') fillPreview();
+  if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  autoGrow(); onScroll();
+}
+function go(view) { S.view = view; render(); }
+function onScroll() { const b = document.querySelector('.bar'); if (b) b.classList.toggle('scrolled', window.scrollY > 4); }
+window.addEventListener('scroll', onScroll, {passive: true});
+function autoGrow() { document.querySelectorAll('textarea').forEach(t => { t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight, 84) + 'px'; }); }
+
+function vHome() {
+  const q = S.search.trim().toLowerCase();
+  const list = S.visits.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.updatedAt - a.updatedAt)
+    .filter(v => !q || [v.batiment, v.objet, fmtD(v.date), v.date].join(' ').toLowerCase().includes(q));
+  const rows = list.map(v => { const d = parseD(v.date);
+    return `<button class="row" data-act="openVisit" data-id="${v.id}">
+      <div class="date"><b>${d ? d.getDate() : '–'}</b><span>${d ? d.toLocaleDateString('fr-BE', {month:'short'}).replace('.', '') : ''}</span></div>
+      <div class="main"><b>${esc(v.batiment || 'Bâtiment non précisé')} ${v.demo ? '<span class="pill demo">Exemple</span>' : ''}</b>
+      <span>${esc(v.objet || 'Visite des lieux de travail')} · ${plural(v.constats.length, 'constat', 'constats')}${d ? ' · ' + d.getFullYear() : ''}</span></div>
+      <span class="chev">${ic('chev')}</span></button>`; }).join('');
+  return `<div class="wrap fade">
+    <div class="hero"><div class="hero-top"><div><div class="kicker">SIPPT · ${esc(S.settings.organisation)}</div><h1>VLT Terrain</h1></div>
+      <button class="round-btn" data-act="go" data-v="settings" aria-label="Réglages">${ic('gear')}</button></div>
+      <p>Visites des lieux de travail : photo, constat, rapport.</p></div>
+    <button class="big-new" data-act="newVisit"><div class="ico">${ic('plus')}</div><div><b>Nouvelle visite</b><span>Bâtiment, date, objet… puis en route</span></div></button>
+    ${S.visits.length ? `<div class="search">${ic('search')}<input type="search" placeholder="Rechercher un bâtiment, une date…" value="${esc(S.search)}" data-act-input="search"></div>
+      <div class="sec-title">Visites</div>
+      ${rows ? `<div class="list">${rows}</div>` : '<div class="empty">Aucune visite ne correspond.</div>'}`
+      : `<div class="empty"><div class="art">${ic('clip')}</div>Aucune visite pour l'instant.<br>Commencez par « Nouvelle visite ».</div>`}
+    <div class="ver">${APP_VERSION}</div><div style="height:calc(20px + var(--safe-b))"></div></div>`;
+}
+
+function vVisitForm() {
+  const ed = S.editingVisit; const v = ed ? S.visit : (S.draft ||= { batiment: '', date: today(), conseiller: S.settings.conseiller, objet: '', accompagnants: '' });
+  const pre = ed ? 'visit' : 'draft';
+  const chips = (list, field, val) => list.map(x => `<button class="chip ${val === x ? 'on' : ''}" data-act="pick" data-f="${pre}.${field}" data-v="${esc(x)}">${esc(x)}</button>`).join('');
+  return `<div class="bar"><button class="l" data-act="${ed ? 'backVisit' : 'goHome'}">${ic('back')}${ed ? 'Visite' : 'Visites'}</button><div class="t">${ed ? 'Infos de la visite' : 'Nouvelle visite'}</div><span class="r"></span></div>
+  <div class="wrap fade">
+    <div class="group"><label class="fld"><span>Bâtiment</span><input data-f="${pre}.batiment" value="${esc(v.batiment)}" placeholder="Choisir ou saisir"></label>
+      <div class="chips">${chips(S.settings.batiments, 'batiment', v.batiment)}</div></div>
+    <div class="group"><label class="fld"><span>Date de la visite</span><input type="date" data-f="${pre}.date" value="${esc(v.date)}"></label>
+      <label class="fld"><span>Conseiller en prévention</span><input data-f="${pre}.conseiller" value="${esc(v.conseiller)}"></label></div>
+    <div class="group"><label class="fld"><span>Objet de la visite</span><input data-f="${pre}.objet" value="${esc(v.objet)}" placeholder="Ex. VLT périodique"></label>
+      <div class="chips">${chips(S.settings.objets, 'objet', v.objet)}</div>
+      <label class="fld"><span>Personnes présentes <em>· facultatif</em></span><input data-f="${pre}.accompagnants" value="${esc(v.accompagnants)}" placeholder="Ex. responsable du bâtiment"></label></div>
+    <div class="stack" style="margin-top:20px">${ed
+      ? `<button class="btn dark" data-act="backVisit">${ic('check')}Terminé</button><button class="btn danger" data-act="deleteVisit">${ic('trash')}Supprimer cette visite</button>`
+      : `<button class="btn primary" data-act="startVisit">Commencer la visite</button>`}</div>
+    <div class="pad-b"></div></div>`;
+}
+
+function vVisit() {
+  const v = S.visit;
+  const items = v.constats.map((c, i) => { const m = missing(c);
+    const svcs = [...new Set(validActions(c).map(a => a.service).filter(Boolean))];
+    return `<li><button class="tl ${m.length ? '' : 'done'}" data-act="openConstat" data-id="${c.id}"><div class="num">${i + 1}</div><div class="body">
+      <div class="ttl ${c.titre ? '' : 'ph'}">${esc(c.titre || 'Constat sans intitulé')}</div>
+      ${c.localisation ? `<div class="loc">${ic('pin')}${esc(c.localisation)}</div>` : ''}
+      ${c.photos.length ? `<div class="thumbs">${c.photos.slice(0, 4).map(id => `<img data-photo="${id}" alt="">`).join('')}</div>` : ''}
+      <div class="tags">${svcs.map(s => `<span class="tag">${esc(s)}</span>`).join('')}${m.length ? `<span class="tag warn">À compléter : ${m.join(', ')}</span>` : ''}</div>
+    </div></button></li>`; }).join('');
+  return `<div class="bar"><button class="l" data-act="goHome">${ic('back')}Visites</button><div class="t">${esc(v.batiment || 'Visite')}</div><button class="r" data-act="editVisit">Infos</button></div>
+  <div class="wrap fade">
+    <div class="vhead"><div class="kicker">${esc(fmtLong(v.date))}</div><h1>${esc(v.batiment || 'Bâtiment non précisé')}</h1>
+      <p>${esc(v.objet || 'Visite des lieux de travail')}${v.demo ? ' · <span class="pill demo">Exemple fictif</span>' : ''}</p></div>
+    ${statsHTML(v)}
+    ${v.constats.length ? `<ol class="timeline">${items}</ol>` : `<div class="empty"><div class="art">${ic('camera')}</div>Aucun constat pour l'instant.<br>Touchez « Nouveau constat » :<br>l'appareil photo s'ouvre directement.</div>`}
+    <button class="btn link" data-act="newNoPhoto" style="margin-top:6px">${ic('plus')}Constat sans photo</button>
+    <div class="pad-b"></div></div>
+  <div class="dock"><div class="in">
+    <label class="cta">${ic('camera')}Nouveau constat<input class="file-hidden" type="file" accept="image/*" capture="environment" data-file="newWithPhoto"></label>
+    <button class="side" data-act="openReport">${ic('doc')}Rapport</button>
+  </div></div>`;
+}
+
+function vConstat() {
+  const v = S.visit, c = curC(); if (!c) { S.view = 'visit'; return vVisit(); }
+  const n = v.constats.indexOf(c) + 1;
+  const locs = [...new Set(v.constats.map(x => x.localisation.trim()).filter(Boolean))].filter(l => l !== c.localisation.trim()).slice(-6).reverse();
+  const acts = c.actions.map((a, k) => `<div class="action" data-aid="${a.id}">
+      <div class="ah"><span>ACTION ${k + 1}</span>${c.actions.length > 1 ? `<button class="rm" data-act="rmAction" data-a="${a.id}" aria-label="Retirer">${ic('x')}</button>` : ''}</div>
+      <div class="chips">${S.settings.services.map(s => `<button class="chip ${a.service === s ? 'on' : ''}" data-act="setA" data-a="${a.id}" data-k="service" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+      <label class="fld" style="border-top:.5px solid var(--line)"><span>Action corrective proposée</span><textarea data-f="a.${a.id}.texte" placeholder="Ex. Dégager l'issue et rappeler la consigne" style="min-height:60px">${esc(a.texte)}</textarea></label>
+      <div class="fld" style="border-top:.5px solid var(--line)"><span>Priorité</span><div class="seg">${['', ...PRIOS].map(p => `<button class="${a.priorite === p ? 'on' : ''}" data-act="setA" data-a="${a.id}" data-k="priorite" data-v="${p}">${p || '—'}</button>`).join('')}</div></div>
+      <div class="two"><label class="fld"><span>Échéance</span><input type="date" data-f="a.${a.id}.echeance" value="${esc(a.echeance)}"></label>
+        <label class="fld"><span>Statut</span><select data-f="a.${a.id}.statut">${STATUTS.map(s => `<option ${a.statut === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label></div>
+    </div>`).join('');
+  return `<div class="bar"><button class="l" data-act="closeConstat">${ic('back')}Visite</button><div class="t">Constat ${n}</div><button class="r" data-act="closeConstat">OK</button></div>
+  <div class="wrap fade">
+    <div class="photos">
+      ${c.photos.map(id => `<button class="ph" data-act="viewPhoto" data-id="${id}"><img data-photo="${id}" alt=""></button>`).join('')}
+      <label class="add cam">${ic('camera')}Photo<input class="file-hidden" type="file" accept="image/*" capture="environment" data-file="addPhoto"></label>
+      <label class="add gal">${ic('image')}Galerie<input class="file-hidden" type="file" accept="image/*" multiple data-file="addPhoto"></label>
+    </div>
+    <div class="group">
+      <label class="fld"><span>Intitulé</span><input data-f="c.titre" value="${esc(c.titre)}" placeholder="Ex. Issue de secours encombrée"></label>
+      <label class="fld"><span>Localisation</span><input data-f="c.localisation" value="${esc(c.localisation)}" placeholder="Ex. 1er étage, couloir côté cour"></label>
+      ${locs.length ? `<div class="chips">${locs.map(l => `<button class="chip" data-act="pick" data-f="c.localisation" data-v="${esc(l)}">${esc(l)}</button>`).join('')}</div>` : ''}
+    </div>
+    <div class="group">
+      <div class="fld"><span>Situation observée</span>
+        <textarea id="desc" data-f="c.description" placeholder="Décrivez ce que vous constatez…">${esc(c.description)}</textarea>
+        <button class="dictate" data-act="dictate">${ic('mic')}Dicter</button>
+        <div class="hint">Puis touchez le micro du clavier. Le texte s'ajoute à la suite, rien n'est effacé.</div></div>
+      <label class="fld"><span>Risque identifié <em>· facultatif</em></span><input data-f="c.risque" value="${esc(c.risque)}" placeholder="Ex. évacuation entravée en cas d'incendie"></label>
+    </div>
+    <div class="sec-title">Actions correctives</div>
+    ${acts}
+    <button class="btn link" data-act="addAction">${ic('plus')}Ajouter une action (autre service)</button>
+    <button class="btn danger" data-act="deleteConstat">${ic('trash')}Supprimer ce constat</button>
+    <div class="pad-b"></div></div>
+  <div class="savebar"><div class="in"><button class="btn primary" data-act="closeConstat">${ic('check')}Enregistrer le constat</button></div></div>`;
+}
+
+function vViewer() {
+  return `<div class="viewer fade"><div class="img"><img data-photo="${S.viewer}" alt=""></div>
+    <div class="vb"><button class="btn del" data-act="delPhoto">${ic('trash')}Supprimer</button><button class="btn" data-act="closeViewer">Fermer</button></div></div>`;
+}
+
+function vReport() {
+  const v = S.visit; const inc = v.constats.map((c, i) => [i + 1, missing(c)]).filter(x => x[1].length);
+  const pdf = S.pdf && S.pdf.visitId === v.id ? S.pdf : null;
+  return `<div class="bar"><button class="l" data-act="backVisit">${ic('back')}Visite</button><div class="t">Rapport</div><span class="r"></span></div>
+  <div class="wrap fade">
+    <div class="vhead"><div class="kicker">Rapport VLT</div><h1>${esc(v.batiment || 'Visite')}</h1><p>${esc(fmtLong(v.date))}</p></div>
+    ${statsHTML(v)}
+    ${inc.length ? `<div class="card"><h3>À compléter (facultatif)</h3><p>Le rapport peut être généré tel quel ; ces champs apparaîtront « à définir ».</p><ul class="warnlist">${inc.map(([n, m]) => `<li>Constat ${n} : ${m.join(', ')}</li>`).join('')}</ul></div>` : ''}
+    ${!pdf ? `<div class="stack" style="margin-top:16px">
+        <button class="btn dark" data-act="makePDF" ${v.constats.length ? '' : 'disabled'}>${ic('doc')}Préparer le rapport PDF</button>
+        <p class="hint" style="text-align:center">Étape 1 : le PDF est fabriqué dans l'iPhone (quelques secondes).</p></div>`
+      : `<div class="card"><div class="ready"><div class="doc">PDF</div><div><h3 style="margin:0">Rapport prêt</h3><p>${plural(pdf.pages, 'page', 'pages')} · ${fmtSize(pdf.file.size)}</p><p style="font-size:13px;color:var(--muted);word-break:break-all">${esc(pdf.file.name)}</p></div></div></div>
+      <div class="stack">
+        <button class="btn primary" data-act="sharePDF">${ic('share')}Envoyer par Outlook</button>
+        <p class="hint" style="text-align:center">Le menu de partage s'ouvre : choisissez Outlook (ou « Enregistrer dans Fichiers »).</p>
+        <button class="btn soft" data-act="openPDF">${ic('open')}Ouvrir le PDF</button>
+        <button class="btn link" data-act="makePDF">Refaire le PDF</button></div>`}
+    <button class="btn link" data-act="shareHTML" ${v.constats.length ? '' : 'disabled'}>${ic('code')}Rapport HTML autonome</button>
+    <div class="sec-title">Aperçu</div>
+    <div class="preview"><div id="pv" class="rp">Chargement…</div></div>
+    <div style="height:calc(40px + var(--safe-b))"></div></div>`;
+}
+
+function vSettings() {
+  const st = S.settings;
+  const editList = (key, label) => `<div class="sec-title">${label}</div><div class="group">
+    ${st[key].map((x, i) => `<div class="editrow"><span>${esc(x)}</span><button data-act="rmItem" data-k="${key}" data-i="${i}">Retirer</button></div>`).join('')}
+    <div class="addrow"><input id="add-${key}" placeholder="Ajouter…"><button data-act="addItem" data-k="${key}">Ajouter</button></div></div>`;
+  return `<div class="bar"><button class="l" data-act="goHome">${ic('back')}Visites</button><div class="t">Réglages</div><span class="r"></span></div>
+  <div class="wrap fade">
+    <div class="sec-title">Rapport</div>
+    <div class="group"><label class="fld"><span>Conseiller en prévention (par défaut)</span><input data-f="s.conseiller" value="${esc(st.conseiller)}"></label>
+      <label class="fld"><span>Organisation</span><input data-f="s.organisation" value="${esc(st.organisation)}"></label>
+      <label class="fld"><span>Service</span><input data-f="s.entete" value="${esc(st.entete)}"></label></div>
+    ${editList('services', 'Services responsables')}
+    ${editList('batiments', 'Bâtiments')}
+    <div class="sec-title">Sauvegarde</div>
+    <div class="card"><p id="persist">Vérification du stockage…</p></div>
+    <div class="stack"><button class="btn soft" data-act="backup">${ic('share')}Exporter toutes les visites</button>
+      <label class="btn soft" style="cursor:pointer">${ic('open')}Importer une sauvegarde<input class="file-hidden" type="file" accept=".json,application/json" data-file="restore"></label></div>
+    <p class="hint">Les visites et photos restent dans l'iPhone, rien n'est envoyé sur internet. Exportez régulièrement une sauvegarde (Fichiers ou OneDrive).</p>
+    <div class="sec-title">Démonstration</div>
+    <button class="btn soft" data-act="demo">Créer une visite d'exemple (fictive)</button>
+    <div class="ver">${APP_VERSION}</div><div style="height:calc(30px + var(--safe-b))"></div></div>`;
+}
+
+/* ---------- Actions ---------- */
+const ACT = {
+  go: el => go(el.dataset.v),
+  goHome: async () => { await flushSave(); S.visit = null; S.editingVisit = false; go('home'); },
+  newVisit: () => { S.draft = null; S.editingVisit = false; go('newVisit'); },
+  startVisit: async () => {
+    const d = S.draft; if (!d.batiment.trim()) { toast('Indiquez le bâtiment.'); return; }
+    S.visit = { id: uid(), ...d, constats: [], createdAt: Date.now(), updatedAt: Date.now() };
+    S.draft = null; await flushSave(); go('visit');
+  },
+  openVisit: async el => { S.visit = S.visits.find(v => v.id === el.dataset.id); go('visit'); },
+  editVisit: () => { S.editingVisit = true; go('newVisit'); },
+  backVisit: async () => { S.editingVisit = false; await flushSave(); go('visit'); },
+  deleteVisit: async () => {
+    if (!confirm('Supprimer définitivement cette visite, ses constats et ses photos ?')) return;
+    const v = S.visit; for (const c of v.constats) for (const id of c.photos) await idb.del('photos', id);
+    await idb.del('visits', v.id); S.visits = S.visits.filter(x => x.id !== v.id); S.visit = null; S.editingVisit = false;
+    toast('Visite supprimée'); go('home');
+  },
+  pick: el => { setField(el.dataset.f, el.dataset.v); render(true); },
+  newNoPhoto: () => { const c = newConstat(); S.visit.constats.push(c); S.cid = c.id; touchVisit(); go('constat'); },
+  openConstat: el => { S.cid = el.dataset.id; go('constat'); },
+  closeConstat: async () => {
+    const c = curC();
+    if (c && isEmptyC(c)) { S.visit.constats = S.visit.constats.filter(x => x !== c); touchVisit(); }
+    else if (c) toast('Constat enregistré');
+    await flushSave(); S.cid = null; go('visit');
+  },
+  deleteConstat: async () => {
+    const c = curC(); if (!c) return;
+    if (!isEmptyC(c) && !confirm('Supprimer ce constat et ses photos ?')) return;
+    for (const id of c.photos) await idb.del('photos', id);
+    S.visit.constats = S.visit.constats.filter(x => x !== c); touchVisit(); await flushSave(); S.cid = null; toast('Constat supprimé'); go('visit');
+  },
+  setA: el => { const a = curC().actions.find(x => x.id === el.dataset.a); const k = el.dataset.k, v = el.dataset.v;
+    a[k] = (k === 'service' && a.service === v) ? '' : v;
+    if (k === 'service' && a.service && a.statut === 'À attribuer') a.statut = 'À réaliser';
+    touchVisit(); render(true); },
+  addAction: () => { curC().actions.push(newAction()); touchVisit(); render(true); },
+  rmAction: el => { const c = curC(); c.actions = c.actions.filter(a => a.id !== el.dataset.a); touchVisit(); render(true); },
+  dictate: () => {
+    const t = $('#desc'); if (!t) return;
+    if (t.value && !/\s$/.test(t.value)) { t.value += ' '; setField('c.description', t.value); }
+    t.focus(); const n = t.value.length; t.setSelectionRange(n, n);
+    t.scrollIntoView({block: 'center', behavior: 'smooth'});
+  },
+  viewPhoto: el => { S.viewer = el.dataset.id; render(true); },
+  closeViewer: () => { S.viewer = null; render(true); },
+  delPhoto: async () => { if (!confirm('Supprimer cette photo ?')) return; await deletePhoto(S.viewer); S.viewer = null; await flushSave(); render(true); },
+  openReport: async () => { await flushSave(); go('report'); },
+  makePDF: async () => {
+    busy(true, 'Préparation du rapport…');
+    await new Promise(r => setTimeout(r, 60));
+    try { S.pdf = await buildPDF(S.visit); render(true); toast('Rapport prêt'); }
+    catch (e) { console.error(e); toast('Échec de la création du PDF : ' + e.message, 6000); }
+    finally { busy(false); }
+  },
+  sharePDF: () => { if (S.pdf) shareFile(S.pdf.file); },          // aucun « await » avant le partage : iOS l'exige
+  openPDF: () => { if (!S.pdf) return; const u = URL.createObjectURL(S.pdf.file); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); },
+  shareHTML: async () => {
+    busy(true, 'Préparation du fichier HTML…');
+    try { const f = await buildHTMLFile(S.visit); busy(false); S.pendingFile = f; render(true); askShare(f, 'Rapport HTML prêt'); }
+    catch (e) { busy(false); toast('Échec : ' + e.message, 5000); }
+  },
+  sharePending: () => { if (S.pendingFile) shareFile(S.pendingFile); closeAsk(); },
+  closeAsk: () => closeAsk(),
+  rmItem: el => { const k = el.dataset.k; S.settings[k].splice(+el.dataset.i, 1); saveSettings(); render(true); },
+  addItem: el => { const k = el.dataset.k; const i = $('#add-' + k); const v = i.value.trim(); if (!v) return; if (!S.settings[k].includes(v)) S.settings[k].push(v); saveSettings(); render(true); },
+  backup: async () => {
+    busy(true, 'Préparation de la sauvegarde…');
+    try { const f = await buildBackup(); busy(false); askShare(f, `Sauvegarde prête (${fmtSize(f.size)})`); }
+    catch (e) { busy(false); toast('Échec : ' + e.message, 5000); }
+  },
+  demo: async () => { busy(true, 'Création de l\'exemple…'); try { await makeDemo(); } finally { busy(false); } go('visit'); }
+};
+
+function setField(path, val) {
+  const [scope, a, b] = path.split('.');
+  if (scope === 'draft') S.draft[a] = val;
+  else if (scope === 'visit') { S.visit[a] = val; touchVisit(); }
+  else if (scope === 'c') { curC()[a] = val; touchVisit(); }
+  else if (scope === 'a') { const ac = curC().actions.find(x => x.id === a); ac[b] = val; touchVisit(); }
+  else if (scope === 's') { S.settings[a] = val; clearTimeout(setField._t); setField._t = setTimeout(saveSettings, 300); }
+}
+
+/* Partage : une petite fenêtre « Partager » est utilisée quand un fichier a dû être préparé de façon asynchrone,
+   car iOS n'autorise le menu de partage que juste après un appui. */
+function askShare(file, title) {
+  S.pendingFile = file; closeAsk();
+  document.body.insertAdjacentHTML('beforeend', `<div class="viewer fade" id="ask" style="background:rgba(244,242,236,.92);justify-content:flex-end">
+    <div class="card" style="max-width:640px;width:100%;margin:0 auto"><h3>${esc(title)}</h3><p style="word-break:break-all">${esc(file.name)}</p>
+    <div class="stack" style="margin-top:14px"><button class="btn primary" data-act="sharePending">${ic('share')}Partager / enregistrer</button><button class="btn soft" data-act="closeAsk">Annuler</button></div></div></div>`);
+}
+function closeAsk() { const a = $('#ask'); if (a) a.remove(); }
+function shareFile(file) {
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') toast('Partage impossible : ' + e.message, 5000); });
+  } else {
+    const u = URL.createObjectURL(file); const a = document.createElement('a'); a.href = u; a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    toast('Ce navigateur ne permet pas le partage direct : le fichier a été téléchargé.', 5000);
+  }
+}
+
+/* ---------- Événements ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const f = ACT[el.dataset.act]; if (f) { e.preventDefault(); f(el, e); }
+});
+function onInput(e) {
+  const el = e.target;
+  if (el.dataset.actInput === 'search') { S.search = el.value; const pos = el.selectionStart; render(true); const i = document.querySelector('[data-act-input="search"]'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } return; }
+  if (el.dataset.f) { setField(el.dataset.f, el.value); if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, el.closest('.action') ? 60 : 84) + 'px'; } }
+}
+document.addEventListener('input', onInput);
+document.addEventListener('change', async e => {
+  const el = e.target;
+  if (el.dataset.f && (el.tagName === 'SELECT' || el.type === 'date')) { setField(el.dataset.f, el.value); return; }
+  const kind = el.dataset.file; if (!kind) return;
+  const files = [...(el.files || [])]; el.value = '';
+  if (!files.length) return;
+  if (kind === 'newWithPhoto') { const c = newConstat(); S.visit.constats.push(c); S.cid = c.id; await addPhotos(files, c); go('constat'); }
+  else if (kind === 'addPhoto') { await addPhotos(files, curC()); render(true); }
+  else if (kind === 'restore') { await restoreBackup(files[0]); }
+});
+
+/* ---------- Rapport HTML (aperçu + fichier autonome) ---------- */
+async function photoDataURL(id) {
+  const p = await idb.get('photos', id); if (!p) return '';
+  return new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(new Blob([p.data], {type: p.type})); });
+}
+async function reportBody(v, srcOf) {
+  const st = S.settings; let num = 0; const rows = [];
+  let html = `<div class="rp-org"><b>${esc(st.organisation)}</b><br>${esc(st.entete)}</div>
+    <h1>Rapport de visite des lieux de travail</h1><div class="rp-acc"></div>
+    ${v.demo ? '<div class="rp-demo">Visite d\'exemple : données fictives</div>' : ''}
+    <table class="rp-info"><tr><td>Bâtiment</td><td>${esc(v.batiment)}</td></tr><tr><td>Date de la visite</td><td>${esc(fmtD(v.date))}</td></tr>
+    <tr><td>Conseiller en prévention</td><td>${esc(v.conseiller)}</td></tr><tr><td>Objet de la visite</td><td>${esc(v.objet || '—')}</td></tr>
+    ${v.accompagnants ? `<tr><td>Personnes présentes</td><td>${esc(v.accompagnants)}</td></tr>` : ''}
+    <tr><td>Synthèse</td><td>${plural(v.constats.length, 'constat', 'constats')} · ${plural(countActions(v), 'action', 'actions')}</td></tr></table>
+    <h2>Constats</h2>`;
+  for (const [i, c] of v.constats.entries()) {
+    const va = validActions(c); const srcs = []; for (const id of c.photos) srcs.push(await srcOf(id));
+    html += `<div class="rp-c"><div class="rp-ct"><span class="rp-n">${i + 1}</span><b>${esc(c.titre || 'Constat sans intitulé')}</b></div>
+      <div class="rp-loc">Localisation : ${c.localisation ? esc(c.localisation) : '<span class="rp-muted">à préciser</span>'}</div>
+      <div class="rp-l">Situation observée</div><div>${c.description ? esc(c.description).replace(/\n/g, '<br>') : '<span class="rp-muted">—</span>'}</div>
+      ${c.risque ? `<div class="rp-l">Risque identifié</div><div>${esc(c.risque)}</div>` : ''}
+      ${srcs.length ? `<div class="rp-l">Photographie${srcs.length > 1 ? 's' : ''}</div><div class="rp-ph ${srcs.length > 1 ? 'multi' : ''}">${srcs.map(s => `<img src="${s}" alt="Photo du constat ${i + 1}">`).join('')}</div>` : ''}
+      <div class="rp-l">Action${va.length > 1 ? 's' : ''} corrective${va.length > 1 ? 's' : ''} proposée${va.length > 1 ? 's' : ''}</div>
+      ${va.length ? `<ul class="rp-act">${va.map(a => `<li><b>${esc(a.service || 'Service à désigner')}</b> : ${a.texte ? esc(a.texte) : '<span class="rp-muted">action à définir</span>'}
+        <div class="rp-meta">${[a.priorite && 'Priorité : ' + a.priorite, a.echeance && 'Échéance : ' + fmtShort(a.echeance), 'Statut : ' + a.statut].filter(Boolean).join(' · ')}</div></li>`).join('')}</ul>` : '<div class="rp-muted">À définir.</div>'}
+      </div>`;
+    if (va.length) va.forEach((a, k) => rows.push([va.length > 1 ? `${i + 1}.${k + 1}` : `${i + 1}`, a.texte || 'À définir', a.service || 'À désigner', a.priorite || '—', a.echeance ? fmtShort(a.echeance) : '—', a.statut]));
+    else rows.push([`${i + 1}`, `À définir (${c.titre || 'constat ' + (i + 1)})`, 'À désigner', '—', '—', 'À attribuer']);
+  }
+  html += `<h2>Plan d'actions</h2><table class="rp-plan"><thead><tr><th>N°</th><th>Action corrective</th><th>Service responsable</th><th>Priorité</th><th>Échéance</th><th>Statut</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="rp-foot">Rapport généré le ${new Date().toLocaleDateString('fr-BE')} avec VLT Terrain (${APP_VERSION}).</div>`;
+  return html;
+}
+async function fillPreview() { const pv = $('#pv'); if (!pv) return; pv.innerHTML = await reportBody(S.visit, photoURL); }
+async function buildHTMLFile(v) {
+  const css = [...document.styleSheets[0].cssRules].map(r => r.cssText).filter(t => t.startsWith('.rp')).join('\n');
+  const body = await reportBody(v, photoDataURL);
+  const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport VLT - ${esc(v.batiment)} - ${esc(v.date)}</title><style>body{margin:0;background:#F4F2EC}.page{max-width:820px;margin:0 auto;background:#fff;padding:32px 28px}@media print{body{background:#fff}.page{padding:0}}${css}</style></head>
+<body><div class="page rp">${body}</div></body></html>`;
+  return new File([doc], `${reportName(v)}.html`, { type: 'text/html' });
+}
+const reportName = v => fileSafe(`Rapport VLT - ${v.batiment || 'Batiment'} - ${v.date}${v.demo ? ' - EXEMPLE' : ''}`);
+
+/* ---------- PDF ---------- */
+const CP1252 = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
+const pdfSafe = s => String(s ?? '').replace(/[   ]/g, ' ').replace(/[‐‑−]/g, '-').replace(/[^\x00-\xFF]/gu, ch => CP1252.includes(ch) ? ch : (ch === '≤' ? '<=' : ch === '≥' ? '>=' : ''));
+
+async function buildPDF(v) {
+  const { jsPDF } = window.jspdf; const st = S.settings;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const W = 210, H = 297, M = 18, CW = W - 2 * M, BOTTOM = H - 22;
+  const INK = [29, 29, 31], MUTED = [110, 112, 120], NAVY = [20, 33, 61], GREEN = [0, 168, 107], LINE = [222, 223, 228];
+  const t = pdfSafe; let y = M;
+  const lh = pt => pt * 0.3528 * 1.4;
+  const ensure = h => { if (y + h > BOTTOM) { doc.addPage(); y = M + 2; return true; } return false; };
+  const font = (size, style = 'normal', color = INK) => { doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...color); };
+  function para(text, { size = 10.5, style = 'normal', color = INK, x = M, w = CW } = {}) {
+    font(size, style, color);
+    for (const raw of t(text).split('\n')) {
+      const lines = raw.trim() ? doc.splitTextToSize(raw, w) : [''];
+      for (const ln of lines) { ensure(lh(size)); doc.text(ln, x, y + lh(size) * 0.72); y += lh(size); }
+    }
+  }
+  function label(s, need = 12) { ensure(need); y += 2.5; font(7.5, 'bold', MUTED); doc.text(t(s.toUpperCase()), M, y + 2.6, { charSpace: 0.35 }); y += 5; }
+
+  // Page de garde
+  doc.setFillColor(...NAVY); doc.rect(0, 0, W, 7, 'F');
+  font(11, 'bold', NAVY); doc.text(t(st.organisation), M, 26);
+  font(9, 'normal', MUTED); doc.splitTextToSize(t(st.entete), CW).forEach((l, i) => doc.text(l, M, 31.5 + i * 4.3));
+  font(27, 'bold', NAVY); doc.text(t('Rapport de visite'), M, 78); doc.text(t('des lieux de travail'), M, 89.5);
+  doc.setFillColor(...GREEN); doc.rect(M, 96, 22, 1.4, 'F');
+  font(15, 'normal', INK); doc.splitTextToSize(t(v.batiment || ''), CW).slice(0, 2).forEach((l, i) => doc.text(l, M, 110 + i * 7));
+  y = 128;
+  if (v.demo) { doc.setFillColor(251, 240, 223); doc.roundedRect(M, y, CW, 10, 2, 2, 'F'); font(9.5, 'bold', [154, 86, 0]); doc.text(t("VISITE D'EXEMPLE : DONNÉES FICTIVES"), M + 4, y + 6.4); y += 16; }
+  const info = [['Bâtiment', v.batiment], ['Date de la visite', fmtD(v.date)], ['Conseiller en prévention', v.conseiller], ['Objet de la visite', v.objet || '—']];
+  if (v.accompagnants) info.push(['Personnes présentes', v.accompagnants]);
+  for (const [k, val] of info) {
+    const lines = doc.splitTextToSize(t(val || '—'), CW - 62); const h = Math.max(1, lines.length) * 5.2 + 5;
+    font(9.5, 'normal', MUTED); doc.text(t(k), M, y + 5.6); font(10.5, 'normal', INK); lines.forEach((l, i) => doc.text(l, M + 62, y + 5.6 + i * 5.2));
+    y += h; doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(M, y, M + CW, y);
+  }
+  y += 12; const boxes = [['Constats', v.constats.length], ['Photographies', countPhotos(v)], ['Actions', countActions(v)]]; const bw = (CW - 8) / 3;
+  boxes.forEach(([k, n], i) => { const x = M + i * (bw + 4); doc.setFillColor(244, 242, 236); doc.roundedRect(x, y, bw, 24, 3, 3, 'F');
+    font(20, 'bold', NAVY); doc.text(String(n), x + 6, y + 12.5); font(8.5, 'normal', MUTED); doc.text(t(k), x + 6, y + 19); });
+  font(8, 'normal', MUTED); doc.text(t(`Rapport généré le ${new Date().toLocaleDateString('fr-BE')} avec VLT Terrain (${APP_VERSION}).`), M, H - 16);
+
+  // Constats
+  doc.addPage(); y = M;
+  font(17, 'bold', NAVY); doc.text(t('Constats'), M, y + 6); y += 9; doc.setFillColor(...GREEN); doc.rect(M, y, 16, 1.1, 'F'); y += 8;
+  const rows = [];
+  for (const [i, c] of v.constats.entries()) {
+    const n = i + 1; const va = validActions(c);
+    font(13, 'bold', NAVY); const tl = doc.splitTextToSize(t(c.titre || 'Constat sans intitulé'), CW - 13);
+    ensure(tl.length * lh(13) + 30);
+    doc.setFillColor(...GREEN); doc.roundedRect(M, y + 0.3, 9, 6.6, 1.4, 1.4, 'F');
+    font(9.5, 'bold', [255, 255, 255]); doc.text(String(n), M + 4.5, y + 4.9, { align: 'center' });
+    font(13, 'bold', NAVY); tl.forEach((l, k) => doc.text(l, M + 13, y + 5.2 + k * lh(13))); y += tl.length * lh(13) + 1.5;
+    para('Localisation : ' + (c.localisation || 'à préciser'), { size: 9.5, color: MUTED, x: M + 13, w: CW - 13 });
+    y += 1;
+    label('Situation observée'); para(c.description || '—', { color: c.description ? INK : MUTED });
+    if (c.risque) { label('Risque identifié'); para(c.risque); }
+    const ph = []; for (const id of c.photos) { const p = await idb.get('photos', id); if (p) ph.push(p); }
+    if (ph.length) {
+      const one = ph.length === 1, gap = 4, cw = one ? CW : (CW - gap) / 2, maxH = one ? 98 : 72;
+      const fit = p => { let w = cw, h = w * p.h / p.w; if (h > maxH) { h = maxH; w = h * p.w / p.h; } return { w, h }; };
+      const firstH = Math.max(...ph.slice(0, one ? 1 : 2).map(p => fit(p).h));
+      ensure(firstH + 11);                      // l'intitulé « Photographie » reste avec sa photo
+      label(ph.length > 1 ? 'Photographies' : 'Photographie', 0); y += 1;
+      for (let k = 0; k < ph.length; k += one ? 1 : 2) {
+        const row = ph.slice(k, k + (one ? 1 : 2));
+        const dims = row.map(fit);
+        const rh = Math.max(...dims.map(d => d.h)); ensure(rh + 2);
+        row.forEach((p, j) => { const d = dims[j]; const x = M + j * (cw + gap) + (cw - d.w) / 2; const yy = y + (rh - d.h) / 2;
+          doc.addImage(new Uint8Array(p.data), 'JPEG', x, yy, d.w, d.h, undefined, 'FAST');
+          doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, yy, d.w, d.h); });
+        y += rh + gap;
+      }
+    }
+    label(va.length > 1 ? 'Actions correctives proposées' : 'Action corrective proposée', 22);
+    if (!va.length) { para('À définir.', { color: MUTED, style: 'italic' }); rows.push([String(n), t(`À définir (${c.titre || 'constat ' + n})`), 'À désigner', '—', '—', 'À attribuer']); }
+    va.forEach((a, k) => {
+      const lines = doc.splitTextToSize(t(a.texte || 'action à définir'), CW - 6);
+      ensure(lh(10.5) * 2 + 2);
+      doc.setFillColor(...GREEN); doc.circle(M + 1.3, y + 2.6, 0.9, 'F');
+      font(10.5, 'bold', INK); doc.text(t(a.service || 'Service à désigner'), M + 5, y + 3.6); y += lh(10.5);
+      para(a.texte || 'action à définir', { x: M + 5, w: CW - 5, color: a.texte ? INK : MUTED });
+      para([a.priorite && 'Priorité : ' + a.priorite, a.echeance && 'Échéance : ' + fmtShort(a.echeance), 'Statut : ' + a.statut].filter(Boolean).join('   ·   '), { size: 8.5, color: MUTED, x: M + 5, w: CW - 5 });
+      y += 1.5;
+      rows.push([va.length > 1 ? `${n}.${k + 1}` : String(n), t(a.texte || 'À définir'), t(a.service || 'À désigner'), t(a.priorite || '—'), a.echeance ? fmtShort(a.echeance) : '—', t(a.statut)]);
+    });
+    y += 4; ensure(6); doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, y, M + CW, y); y += 8;
+  }
+
+  // Plan d'actions
+  doc.addPage(); y = M;
+  font(17, 'bold', NAVY); doc.text(t("Plan d'actions"), M, y + 6); y += 9; doc.setFillColor(...GREEN); doc.rect(M, y, 16, 1.1, 'F'); y += 6;
+  para('Récapitulatif des actions correctives proposées. Les statuts reflètent la situation au moment de la génération du rapport.', { size: 9.5, color: MUTED });
+  const at = window.autoTable || ((d, o) => d.autoTable(o));
+  at(doc, {
+    startY: y + 3, margin: { left: M, right: M, bottom: 24 },
+    head: [['N°', 'Action corrective', 'Service responsable', 'Priorité', 'Échéance', 'Statut'].map(t)],
+    body: rows,
+    styles: { font: 'helvetica', fontSize: 8.8, cellPadding: 2.4, textColor: INK, lineColor: LINE, lineWidth: 0.2, valign: 'top' },
+    headStyles: { fillColor: NAVY, textColor: [255, 255, 255], fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [250, 249, 246] },
+    columnStyles: { 0: { cellWidth: 11 }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 32 }, 3: { cellWidth: 19 }, 4: { cellWidth: 21 }, 5: { cellWidth: 23 } }
+  });
+
+  // Pieds de page
+  const total = doc.getNumberOfPages();
+  for (let p = 2; p <= total; p++) {
+    doc.setPage(p); doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(M, H - 14, W - M, H - 14);
+    font(8, 'normal', MUTED);
+    doc.text(t(`Rapport VLT · ${v.batiment || ''} · ${fmtShort(v.date)}${v.demo ? ' · EXEMPLE FICTIF' : ''}`), M, H - 9.5);
+    doc.text(t(`Page ${p} / ${total}`), W - M, H - 9.5, { align: 'right' });
+  }
+  const blob = doc.output('blob');
+  return { visitId: v.id, pages: total, file: new File([blob], reportName(v) + '.pdf', { type: 'application/pdf' }) };
+}
+
+/* ---------- Sauvegarde / restauration ---------- */
+function abToB64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function b64ToAb(s) { const bin = atob(s); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b.buffer; }
+async function buildBackup() {
+  await flushSave();
+  const visits = await idb.all('visits'); const photos = await idb.all('photos');
+  const data = { app: 'VLT Terrain', format: 1, version: APP_VERSION, exportedAt: new Date().toISOString(), settings: S.settings, visits,
+    photos: photos.map(p => ({ id: p.id, visitId: p.visitId, type: p.type, w: p.w, h: p.h, b64: abToB64(p.data) })) };
+  return new File([JSON.stringify(data)], `Sauvegarde VLT Terrain ${today()}.json`, { type: 'application/json' });
+}
+async function restoreBackup(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== 'VLT Terrain' || !Array.isArray(data.visits)) throw new Error("ce fichier n'est pas une sauvegarde VLT Terrain");
+    if (!confirm(`Importer ${plural(data.visits.length, 'visite', 'visites')} ? Les visites déjà présentes sur l'iPhone sont conservées (une visite identique est remplacée par la version importée).`)) return;
+    busy(true, 'Import en cours…');
+    for (const p of data.photos || []) await idb.put('photos', { id: p.id, visitId: p.visitId, type: p.type, w: p.w, h: p.h, data: b64ToAb(p.b64) });
+    for (const v of data.visits) await idb.put('visits', v);
+    if (data.settings) { S.settings = Object.assign({}, DEFAULTS, data.settings); await saveSettings(); }
+    await loadAll(); busy(false); toast('Import terminé'); go('home');
+  } catch (e) { busy(false); toast('Import impossible : ' + e.message, 6000); }
+}
+
+/* ---------- Visite d'exemple (fictive) ---------- */
+async function fakePhoto(label, hue) {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const g = c.getContext('2d');
+  g.fillStyle = `hsl(${hue},18%,82%)`; g.fillRect(0, 0, 1200, 900);
+  g.strokeStyle = `hsla(${hue},20%,60%,.5)`; g.lineWidth = 26; for (let x = -900; x < 1200; x += 90) { g.beginPath(); g.moveTo(x, 900); g.lineTo(x + 900, 0); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(150, 330, 900, 240);
+  g.fillStyle = '#14213D'; g.font = 'bold 54px -apple-system, Helvetica, Arial'; g.textAlign = 'center'; g.fillText("PHOTO D'EXEMPLE", 600, 430);
+  g.font = '38px -apple-system, Helvetica, Arial'; g.fillText(label, 600, 500);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+  const p = { id: uid(), visitId: null, type: 'image/jpeg', w: 1200, h: 900, data: await blob.arrayBuffer() }; return p;
+}
+async function makeDemo() {
+  const v = { id: uid(), demo: true, batiment: 'Bâtiment fictif (exemple)', date: today(), conseiller: S.settings.conseiller, objet: 'Démonstration de VLT Terrain', accompagnants: 'Personne fictive', constats: [], createdAt: Date.now(), updatedAt: Date.now() };
+  const spec = [
+    ['Issue de secours encombrée', 'Rez-de-chaussée, couloir B', 'Des cartons et deux chaises bloquent partiellement la porte de l\'issue de secours. La largeur de passage est réduite de moitié.', 'Évacuation entravée en cas d\'incendie', [['Logistique', 'Évacuer les cartons et le mobilier stockés devant l\'issue.', 'Haute', 'À réaliser'], ['SIPPT', 'Rappeler la consigne de dégagement des issues et contrôler à la prochaine visite.', 'Moyenne', 'À réaliser']], 2],
+    ['Éclairage de secours hors service', '1er étage, cage d\'escalier', 'Le bloc d\'éclairage de secours au-dessus de la porte de l\'escalier ne s\'allume pas au test.', '', [['Infrastructure', 'Vérifier et remplacer le bloc défectueux.', 'Haute', 'En cours']], 1],
+    ['Câbles au sol dans le passage', 'Bureau 2.14', '', '', [], 1]
+  ];
+  for (const [titre, loc, desc, risque, acts, nph] of spec) {
+    const c = newConstat(); Object.assign(c, { titre, localisation: loc, description: desc, risque });
+    c.actions = acts.length ? acts.map(([service, texte, priorite, statut]) => ({ ...newAction(), service, texte, priorite, statut })) : [newAction()];
+    for (let k = 0; k < nph; k++) { const p = await fakePhoto(titre, 20 + k * 80 + c.titre.length * 7); p.visitId = v.id; await idb.put('photos', p); c.photos.push(p.id); }
+    v.constats.push(c);
+  }
+  S.visit = v; await flushSave();
+}
+
+/* ---------- Démarrage ---------- */
+(async function init() {
+  try { await loadAll(); } catch (e) { $('#app').innerHTML = `<div class="wrap"><div class="empty">Stockage indisponible : ${esc(e.message)}</div></div>`; return; }
+  render();
+  if (navigator.storage && navigator.storage.persist) {
+    try { await navigator.storage.persist(); } catch (_) {}
+  }
+  updatePersist();
+})();
+async function updatePersist() {
+  const el = $('#persist'); if (!el) return;
+  let txt = 'Stockage local de l\'iPhone.';
+  try { if (navigator.storage && navigator.storage.persisted) txt = (await navigator.storage.persisted()) ? 'Stockage protégé : les données ne seront pas effacées automatiquement.' : 'Stockage standard. Installez l\'app sur l\'écran d\'accueil pour mieux protéger les données, et exportez des sauvegardes.'; } catch (_) {}
+  el.textContent = txt;
+}
+const _go = go; go = function (v) { _go(v); if (v === 'settings') updatePersist(); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

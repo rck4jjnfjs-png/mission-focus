@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Famille/Couple</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Famille/Couple">
+<meta name="theme-color" content="#F3EEE4">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE calme, encourageant, jamais stressant : pas de rouge, pas de compte à rebours
+   IDEA un carnet de révision en papier où pousse l'arbre du cours
+   PICTURE l'arbre : 4 branches (époques), une feuille par concept, qui s'allume
+   COLOUR papier crème, encre brune, vert sauge pour l'action, ambre doux pour « à revoir »
+   TYPE Fraunces pour les titres, Manrope pour le texte ; LAYOUT une colonne iPhone, onglets en bas */
+:root{color-scheme:light;--bg:#F3EEE4;--card:#FCFAF5;--line:#DDD5C6;--ink:#2B2823;--sub:#655E52;--mut:#A39A8A;--acc:#4C7A5A;--acct:#41694D;--accd:#3A5F46;--okbg:#DCE8D2;--okt:#34573F;--kobg:#F1E6CF;--kot:#7E5410;--chip:#E8E1D2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 92px)}
+h1,h2,.serif{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.2px;margin:0;text-wrap:balance}
+h1{font-size:30px;line-height:1.1}h2{font-size:24px;line-height:1.15}
+.sub{color:var(--sub);font-size:14px}.lab{font-size:13px;font-weight:800;color:var(--acct)}
+.card{background:var(--card);border-radius:20px;padding:16px}
+.row{display:flex;align-items:center;gap:10px}.col{display:flex;flex-direction:column;gap:10px}
+.big{min-height:58px;border:0;border-radius:18px;background:var(--acc);color:#fff;font-size:18px;font-weight:800;box-shadow:0 4px 0 var(--accd);padding:0 18px}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accd)}
+.soft{min-height:52px;border:0;border-radius:16px;background:var(--card);font-size:16px;font-weight:700;padding:0 14px}
+.ghost{min-height:44px;border:2px dashed var(--mut);border-radius:14px;background:transparent;color:var(--sub);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:54px;border:2px solid var(--card);border-radius:14px;background:var(--card);text-align:left;padding:11px 13px;font-size:15px;font-weight:600;line-height:1.35}
+.opt.sel{border-color:var(--acc)}.opt.ok{background:var(--okbg);border-color:var(--acc);color:var(--okt)}.opt.ko{background:var(--kobg);border-color:var(--kobg);color:var(--kot)}.opt.dim{opacity:.55}
+.opt.c{text-align:center;font-weight:700}
+.fb{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45}
+.fb.ok{background:var(--okbg);color:var(--okt)}.fb.ko{background:var(--kobg);color:var(--kot)}.fb b{font-weight:800}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);display:grid;grid-template-columns:repeat(4,1fr);z-index:5}
+.tabs button{border:0;background:none;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--sub)}
+.tabs button.on{color:var(--acct)}.tabs svg{width:22px;height:22px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.x{width:40px;height:40px;border-radius:20px;border:0;background:var(--card);display:grid;place-items:center;flex:none}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .3s}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{border:0;background:var(--card);border-radius:14px;min-height:70px;padding:8px 10px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-size:13px;font-weight:800;line-height:1.2}
+.tile span{font-size:11px;color:var(--sub);font-weight:600;margin-top:3px}
+.chip{display:inline-flex;align-items:center;min-height:34px;padding:4px 11px;border-radius:11px;border:0;background:var(--chip);font-size:13px;font-weight:700}
+.chip.a{background:var(--okbg);color:var(--okt)}.chip.on{background:var(--acc);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.hscroll{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.hscroll>*{flex:none;scroll-snap-align:start}
+.sheet{position:fixed;inset:0;background:rgba(43,40,35,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:80dvh;overflow:auto}
+.flip{min-height:260px;border:0;border-radius:22px;background:var(--card);padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;box-shadow:0 4px 0 var(--line)}
+.score{font-family:Fraunces,serif;font-size:68px;font-weight:700;line-height:1}
+.ep{border:0;width:100%;background:var(--card);border-radius:16px;padding:12px 14px;text-align:left}
+.pbar{width:70px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;flex:none}.pbar i{display:block;height:100%;background:var(--acc)}
+.list>button{border:0;background:var(--card);border-radius:14px;padding:12px 14px;text-align:left;width:100%}
+.dot{width:12px;height:12px;border-radius:6px;flex:none;border:2px solid var(--line);background:var(--card)}.dot.on{background:var(--acc);border-color:var(--acc)}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.bar i{transition:none}}
+.play{width:92px;height:92px;border-radius:46px;border:0;background:var(--acc);display:grid;place-items:center;box-shadow:0 5px 0 var(--accd)}
+.round{width:64px;height:64px;border-radius:32px;border:0;background:var(--bg);font-family:Fraunces,serif;font-weight:700;font-size:16px}
+.muted{color:var(--mut)}
+.loading{padding:60px 0;text-align:center;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="loading">Chargement du cours…</div></div>
+<nav class="tabs" id="tabs" aria-label="Onglets">
+  <button data-t="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+  <button data-t="arbre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V11M12 15l-5-4M12 12l5-4M12 8V3"/><circle cx="7" cy="10" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="3" r="1.5"/></svg>Arbre</button>
+  <button data-t="ecouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>Écouter</button>
+  <button data-t="glossaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Glossaire</button>
+</nav>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cap=s=>{s=String(s??'');return s.charAt(0).toUpperCase()+s.slice(1)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const EXAM=new Date(2027,0,12);
+const dayN=(d=new Date())=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);
+const dayK=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const EPOQUES=['','XIXe siècle','1900-1999','1999-2010','XXIe siècle'];
+const GAP=[0,1,2,4,8,16];
+let D,S,QCM,ALLC=[],ALLA=[],P,db=null,doc=null,saveT=null,AUDIO=[];
+const LS='fc-prog-v1';
+const blank=()=>({v:1,ts:0,it:{},days:{},audio:{}});
+
+/* ---------- progression ---------- */
+function load(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.v===1)return j}catch(e){}return blank()}
+function save(){P.ts=Date.now();try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,1500)}
+function push(){}
+function box(id){return (P.it[id]||[0,-1])[0]}
+function seen(id){return !!P.it[id]}
+function mark(id,ok){const t=dayN();let [b]=P.it[id]||[0,t];b=ok?Math.min(5,b+1):0;P.it[id]=[b,t+GAP[b]];}
+function lit(c){return box(c.key)>=2}
+function prio(id){const r=P.it[id];if(!r)return 1+Math.random()*.5;const t=dayN();return r[1]<=t?r[0]*.1+Math.random()*.3:3+(r[1]-t)+Math.random()}
+function streak(){let n=0,d=new Date();if(!P.days[dayK(d)])d.setDate(d.getDate()-1);while(P.days[dayK(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function logDay(n,ok){const k=dayK();const r=P.days[k]||[0,0];P.days[k]=[r[0]+n,r[1]+ok]}
+
+/* ---------- vues ---------- */
+let tab='home';
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
+function go(t){tab=t;for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.t===t);$('#tabs').style.display='';window.scrollTo(0,0);({home,arbre,ecouter,glossaire})[t]()}
+function setApp(h){$('#app').innerHTML=h}
+
+function treeSVG(w=320,h=200){
+  // 4 branches, une feuille par concept
+  const bx=[[-.3,110],[-.12,72],[.12,72],[.3,110]];let leaves='',k=0;
+  const base=`<path d="M${w/2} ${h} C${w/2} ${h*.7} ${w/2-4} ${h*.55} ${w/2} ${h*.38}" stroke="#8A7B62" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  let br='';
+  for(let e=1;e<=4;e++){
+    const [dx,ey]=bx[e-1];const ex=w/2+dx*w;
+    br+=`<path d="M${w/2} ${h*.62-e*6} Q${(w/2+ex)/2} ${ey+30} ${ex} ${ey}" stroke="#8A7B62" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    const cs=ALLC.filter(c=>S[c.s-1].ep===e);
+    cs.forEach((c,i)=>{const a=(i*137.5)*Math.PI/180,r=6+Math.sqrt(i)*5.6;const x=ex+Math.cos(a)*r*1.2,y=ey+Math.sin(a)*r*.8;
+      leaves+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="3.4" transform="rotate(${(i*47)%180} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${lit(c)?'#4C7A5A':'#DDD5C6'}"/>`;k++});
+  }
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;max-height:250px;margin:auto" role="img" aria-label="Arbre du cours">${base}${br}${leaves}</svg>`;
+}
+const GAMES=[['mix','Manche mélangée','tout le cours'],['relier','Relier','auteur ↔ concept'],['def','Bonne définition','3 choix'],['qcm','QCM','429 questions'],['vf','Vrai ou faux','1 touche'],['qsj','Qui suis-je ?','indices'],['intrus',"L'intrus",'4 cartes'],['cartes','Cartes','glossaire'],['plan','Plan modèle','questions ouvertes'],['ranger','Range les séances','ordre du cours']];
+function home(){
+  const nLit=ALLC.filter(lit).length,days=Math.max(0,Math.ceil((EXAM-new Date())/864e5)),st=streak(),td=P.days[dayK()]||[0,0];
+  const dueN=Object.values(P.it).filter(r=>r[1]<=dayN()&&r[0]<3).length;
+  const last=P.audio&&P.audio.last;const tr=last&&AUDIO.find(a=>a.f===last);
+  setApp(`<div class="row" style="justify-content:space-between;margin-bottom:6px"><div><div class="lab">LSEXM2713</div><h1>Famille/Couple</h1></div>
+   <div class="card" style="padding:8px 12px;text-align:center;border-radius:14px"><div class="serif" style="font-size:22px">${days}</div><div class="sub" style="font-size:12px">jours avant l'examen</div></div></div>
+   <div class="card" style="margin:10px 0;padding:12px 12px 8px">${treeSVG()}
+   <div class="row" style="justify-content:space-between;padding:0 4px"><div><b class="serif" style="font-size:20px">${nLit}</b> <span class="sub">feuilles sur ${ALLC.length}</span></div><div class="sub">${st?`${st} jour${st>1?'s':''} d'affilée`:'Première manche ?'} · ${td[0]} aujourd'hui</div></div></div>
+   <button class="big" id="go" style="width:100%">Une manche · 8 questions</button>
+   <div class="sub" style="text-align:center;margin:8px 0 16px">${dueN?`${dueN} notions reviennent aujourd'hui`:'Les notions ratées reviennent toutes seules'}</div>
+   ${tr?`<button class="card row" id="resume" style="width:100%;border:0;text-align:left;margin-bottom:14px"><span class="play" style="width:44px;height:44px;box-shadow:none">${ico('play',18)}</span><span><b>Reprendre l'écoute</b><br><span class="sub">${esc(tr.t)}</span></span></button>`:''}
+   <div class="lab" style="margin-bottom:8px">UN SEUL JEU</div>
+   <div class="tiles">${GAMES.slice(1).map(g=>`<button class="tile" data-g="${g[0]}">${esc(g[1])}<span>${esc(g[2])}</span></button>`).join('')}</div>`);
+  $('#go').onclick=()=>startManche({});
+  for(const b of document.querySelectorAll('.tile'))b.onclick=()=>startManche({game:b.dataset.g});
+  if(tr)$('#resume').onclick=()=>{go('ecouter');playTrack(tr.f,true)};
+}
+function ico(n,s=24){const p={play:'<path d="M7 4l13 8-13 8z" fill="#fff"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#fff"/>',x:'<path d="M5 5l14 14M19 5L5 19" stroke="#2B2823" stroke-width="3"/>'}[n];return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`}
+
+/* ---------- arbre ---------- */
+let openEp=0;
+function arbre(){
+  const pc=n=>{const cs=ALLC.filter(c=>c.s===n);return Math.round(100*cs.filter(lit).length/cs.length)};
+  setApp(`<h1 style="margin-bottom:4px">L'arbre du cours</h1><div class="sub" style="margin-bottom:14px">4 époques, 12 séances. Touche une séance pour ses idées clés, ses auteurs et ses concepts.</div>
+  <div class="col">${[1,2,3,4].map(e=>{const ss=S.filter(s=>s.ep===e);const p=Math.round(ss.reduce((a,s)=>a+pc(s.n),0)/ss.length);
+   return `<div class="card" style="padding:0"><button class="ep row" data-e="${e}"><div style="flex:1"><div style="font-weight:800">${EPOQUES[e]}</div><div class="sub" style="font-size:13px">${ss.map(s=>'S'+s.n).join(' · ')}</div></div><div class="pbar"><i style="width:${p}%"></i></div><b class="serif" style="width:42px;text-align:right">${p}%</b></button>
+   ${openEp===e?`<div class="col list" style="padding:0 10px 12px">${ss.map(s=>`<button data-s="${s.n}" style="background:var(--bg)"><div class="row"><b style="flex:1">S${s.n} · ${esc(s.titre)}</b><span class="sub">${pc(s.n)}%</span></div></button>`).join('')}</div>`:''}</div>`}).join('')}</div>`);
+  for(const b of document.querySelectorAll('.ep'))b.onclick=()=>{openEp=openEp==b.dataset.e?0:+b.dataset.e;arbre()};
+  for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>seance(+b.dataset.s);
+}
+function seance(n){
+  const s=S[n-1];
+  setApp(`<div class="top"><button class="x" id="back" aria-label="Retour">${ico('x',14)}</button><div class="lab">${EPOQUES[s.ep]} · SÉANCE ${n}</div></div>
+  <h2>${esc(s.titre)}</h2><p class="sub" style="font-size:15px">${esc(s.resume)}</p>
+  <button class="big" id="go" style="width:100%;margin-bottom:16px">Une manche sur S${n}</button>
+  <div class="lab" style="margin-bottom:8px">IDÉES CLÉS</div>
+  <div class="col">${s.idees.map(i=>{const cs=ALLC.filter(c=>c.s===n&&c.idee===i.id),as=ALLA.filter(a=>a.s===n&&a.idee===i.id);
+    return `<div class="card"><div class="row" style="align-items:flex-start"><span class="dot ${cs.length&&cs.every(lit)?'on':''}" style="margin-top:6px"></span><div><b>${esc(i.titre)}</b>${i.prio===1?' <span class="lab">· priorité</span>':''}<div class="sub" style="font-size:14px;margin-top:4px">${esc(i.texte)}</div></div></div>
+    <div class="chips" style="margin-top:10px">${as.map(a=>`<button class="chip" data-a="${a.key}">${esc(a.nom)}</button>`).join('')}${cs.map(c=>`<button class="chip ${lit(c)?'a':''}" data-c="${c.key}">${esc(c.terme)}</button>`).join('')}</div></div>`}).join('')}</div>`);
+  $('#back').onclick=()=>go('arbre');$('#go').onclick=()=>startManche({s:n});
+  bindChips();
+}
+function bindChips(){
+  for(const b of document.querySelectorAll('[data-c]'))b.onclick=()=>{const c=ALLC.find(x=>x.key===b.dataset.c);sheet(`<div class="lab">CONCEPT · S${c.s}${c.auteur?' · '+esc(authName(c)):''}</div><h2 style="margin:6px 0 10px">${esc(c.terme)}</h2><p style="margin:0">${esc(c.def)}</p>`)};
+  for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{const a=ALLA.find(x=>x.key===b.dataset.a);sheet(`<div class="lab">AUTEUR · S${a.s}${a.date?' · '+esc(a.date):''}</div><h2 style="margin:6px 0 10px">${esc(a.nom)}</h2><p style="margin:0 0 10px"><b>${esc(a.concept)}</b>. ${esc(a.phrase)}</p>${a.piege?`<div class="fb ko"><b>Piège :</b> ${esc(a.piege)}</div>`:''}`)};
+}
+function authName(c){const a=ALLA.find(x=>x.s===c.s&&x.id===c.auteur)||ALLA.find(x=>x.id===c.auteur);return a?a.nom:c.auteur}
+function sheet(h){const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div role="dialog">${h}<button class="soft" style="width:100%;margin-top:16px;background:var(--bg)">Fermer</button></div>`;d.onclick=e=>{if(e.target===d||e.target.closest('.soft'))d.remove()};document.body.appendChild(d)}
+
+/* ---------- glossaire ---------- */
+let gS=0,gK='c',gStar=false;
+function glossaire(){
+  let items=gK==='c'?ALLC:ALLA;if(gS)items=items.filter(x=>x.s===gS);if(gStar)items=items.filter(x=>x.prio===1);
+  items=items.slice().sort((a,b)=>(a.terme||a.nom).localeCompare(b.terme||b.nom,'fr'));
+  setApp(`<h1 style="margin-bottom:10px">Glossaire</h1>
+  <div class="row" style="margin-bottom:8px"><button class="chip ${gK==='c'?'on':''}" data-k="c">Concepts</button><button class="chip ${gK==='a'?'on':''}" data-k="a">Auteurs</button><button class="chip ${gStar?'on':''}" id="star">Priorité ⭐</button></div>
+  <div class="hscroll" style="margin-bottom:12px"><button class="chip ${!gS?'on':''}" data-gs="0">Tout</button>${S.map(s=>`<button class="chip ${gS===s.n?'on':''}" data-gs="${s.n}">S${s.n}</button>`).join('')}</div>
+  <button class="big" id="cards" style="width:100%;margin-bottom:12px">Réviser en cartes (${Math.min(8,items.length)})</button>
+  <div class="col list">${items.map(x=>gK==='c'?`<button data-c="${x.key}"><div class="row"><b style="flex:1">${esc(x.terme)}</b><span class="sub">S${x.s}${x.prio===1?' ⭐':''}</span></div><div class="sub" style="font-size:14px">${esc(x.def)}</div></button>`:`<button data-a="${x.key}"><div class="row"><b style="flex:1">${esc(x.nom)}</b><span class="sub">S${x.s}${x.prio===1?' ⭐':''}</span></div><div class="sub" style="font-size:14px">${esc(x.concept)}${x.date?' · '+esc(x.date):''}</div></button>`).join('')||'<div class="sub">Rien dans cette sélection.</div>'}</div>`);
+  for(const b of document.querySelectorAll('[data-k]'))b.onclick=()=>{gK=b.dataset.k;glossaire()};
+  for(const b of document.querySelectorAll('[data-gs]'))b.onclick=()=>{gS=+b.dataset.gs;glossaire()};
+  $('#star').onclick=()=>{gStar=!gStar;glossaire()};
+  $('#cards').onclick=()=>startManche({game:'cartes',pool:items,kind:gK});
+  bindChips();
+}
+
+/* ---------- écouter ---------- */
+const au=new Audio();au.preload='metadata';let cur=null,lastSave=0,LOADED=null,KEY=null,AERR=null;const BL={},BQ=[];
+const SIL='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA/+M4wAAAAAAAAAAAAEluZm8AAAAPAAAABQAAAkAAgICAgICAgICAgICAgICAgICAgKCgoKCgoKCgoKCgoKCgoKCgoKCgwMDAwMDAwMDAwMDAwMDAwMDAwMDg4ODg4ODg4ODg4ODg4ODg4ODg4P//////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCwAAAAAAAAAJAvfdF8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+MYxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV/+MYxDsAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxLEAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxMQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+async function blobOf(a){if(BL[a.f])return BL[a.f];const r=await fetch(a.b);if(!r.ok)throw new Error('absent');const b=new Uint8Array(await r.arrayBuffer());const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12));const u=URL.createObjectURL(new Blob([pt],{type:'audio/mpeg'}));BL[a.f]=u;BQ.push(a.f);while(BQ.length>3){const i=BQ.findIndex(k=>k!==cur&&k!==LOADED&&k!==a.f);if(i<0)break;const k=BQ.splice(i,1)[0];URL.revokeObjectURL(BL[k]);delete BL[k]}return u}
+function nextOf(f){const i=AUDIO.findIndex(a=>a.f===f);return AUDIO[i+1]&&AUDIO[i+1].s===AUDIO[i].s?AUDIO[i+1]:null}
+au.addEventListener('timeupdate',()=>{if(!cur||LOADED!==cur)return;const now=Date.now();if(now-lastSave>5000){lastSave=now;P.audio[cur]=au.currentTime;P.audio.last=cur;save()}updP()});
+au.addEventListener('ended',()=>{if(!cur||LOADED!==cur)return;P.audio[cur]=0;P.audio.done=P.audio.done||{};P.audio.done[cur]=1;save();const i=AUDIO.findIndex(a=>a.f===cur);if(AUDIO[i+1]&&AUDIO[i+1].s===AUDIO[i].s)playTrack(AUDIO[i+1].f,true);else updP()});
+au.addEventListener('pause',()=>{if(cur&&LOADED===cur){P.audio[cur]=au.currentTime;save()}updP()});
+au.addEventListener('play',updP);
+const fmt=t=>{t=Math.max(0,Math.floor(t||0));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+let eS=0;
+function ecouter(){
+  if(!AUDIO.length){setApp(`<h1 style="margin-bottom:8px">Écouter</h1><div class="card"><b>Les audios des 12 séances arrivent ici.</b><p class="sub" style="margin:6px 0 0">Ils sont sur ton Mac. Dès qu'il est allumé, je les ajoute à l'app. Le lecteur reprendra à la seconde près, sur iPhone comme sur Mac.</p></div>`);return}
+  const ss=[...new Set(AUDIO.map(a=>a.s))];if(!eS)eS=cur?AUDIO.find(a=>a.f===cur).s:ss[0];
+  const tr=AUDIO.filter(a=>a.s===eS);const c=cur&&AUDIO.find(a=>a.f===cur);
+  setApp(`<h1 style="margin-bottom:10px">Écouter</h1>
+  <div class="card col" style="gap:12px;margin-bottom:12px" id="player">
+   <div class="lab" id="pl">${c?`SÉANCE ${c.s} · PARTIE ${esc(c.p)}`:'CHOISIS UNE PARTIE'}</div>
+   <div class="serif" style="font-size:22px;line-height:1.2" id="pt">${c?esc(c.t):'—'}</div>${AERR&&AERR===cur?'<div class="sub" style="color:var(--kot)">Cette partie n\'a pas pu se charger. Vérifie ta connexion et touche lecture.</div>':''}
+   <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position" style="width:100%;accent-color:#4C7A5A">
+   <div class="row sub" style="justify-content:space-between"><span id="t1">0:00</span><span id="t2">0:00</span></div>
+   <div class="row" style="justify-content:space-between;padding:0 6px"><button class="round" id="b15">−15</button><button class="play" id="pp" aria-label="Lecture">${ico(au.paused?'play':'pause',34)}</button><button class="round" id="f30">+30</button></div>
+   <div class="row" style="justify-content:center"><button class="chip" id="spd">Vitesse ${String(au.playbackRate).replace('.',',')}×</button></div></div>
+  <div class="hscroll" style="margin-bottom:10px">${ss.map(n=>`<button class="chip ${n===eS?'on':''}" data-es="${n}">S${n}</button>`).join('')}</div>
+  <div class="col list">${tr.map(a=>`<button data-f="${esc(a.f)}"><div class="row"><b class="serif" style="width:20px">${esc(a.p)}</b><span style="flex:1;font-weight:${a.f===cur?800:600}">${esc(a.t)}</span><span class="sub">${fmt(a.d)}</span>${P.audio.done&&P.audio.done[a.f]?'<span class="lab">✓</span>':''}</div></button>`).join('')}</div>`);
+  for(const b of document.querySelectorAll('[data-es]'))b.onclick=()=>{eS=+b.dataset.es;ecouter()};
+  for(const b of document.querySelectorAll('[data-f]'))b.onclick=()=>playTrack(b.dataset.f,true);
+  $('#pp').onclick=()=>{if(!cur){if(tr[0])playTrack(tr[0].f,true);return}if(LOADED!==cur){playTrack(cur,true);return}au.paused?au.play().catch(()=>{}):au.pause()};
+  $('#b15').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-15)};$('#f30').onclick=()=>{au.currentTime=Math.min(au.duration||0,au.currentTime+30)};
+  $('#spd').onclick=()=>{const r=[1,1.25,1.5,1.75];au.playbackRate=r[(r.indexOf(au.playbackRate)+1)%r.length];P.audio.rate=au.playbackRate;save();ecouter()};
+  $('#seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+  updP();
+}
+function playTrack(f,autoplay){const a=AUDIO.find(x=>x.f===f);if(!a)return;if(cur!==f||LOADED!==f){if(cur&&LOADED===cur)P.audio[cur]=au.currentTime;cur=f;AERR=null;P.audio.last=f;save();const pos=P.audio[f]||0;
+  if(autoplay&&!BL[f]){LOADED=null;au.src=SIL;au.play().catch(()=>{})}
+  blobOf(a).then(u=>{if(cur!==f)return;LOADED=f;au.src=u;au.playbackRate=P.audio.rate||1;au.addEventListener('loadedmetadata',()=>{au.currentTime=pos;au.playbackRate=P.audio.rate||1},{once:true});if(autoplay)au.play().catch(()=>{});const n=nextOf(f);if(n)setTimeout(()=>blobOf(n).catch(()=>{}),4000)}).catch(()=>{if(cur!==f)return;AERR=f;au.pause();if(tab==='ecouter')ecouter()});
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:a.t,artist:'Séance '+a.s,album:'Famille/Couple'});navigator.mediaSession.setActionHandler('seekbackward',()=>{au.currentTime-=15});navigator.mediaSession.setActionHandler('seekforward',()=>{au.currentTime+=30})}catch(e){}}
+  }else if(autoplay)au.play().catch(()=>{});if(tab==='ecouter'){eS=a.s;ecouter()}}
+function updP(){const s=$('#seek');if(!s||!cur)return;$('#t1').textContent=fmt(au.currentTime);$('#t2').textContent='−'+fmt((au.duration||0)-au.currentTime);if(au.duration)s.value=Math.round(au.currentTime/au.duration*1000);$('#pp').innerHTML=ico(au.paused?'play':'pause',34)}
+
+/* ---------- manches ---------- */
+let M=null;
+function scopeS(o){return o.s?[S[o.s-1]]:S}
+function pickBy(list,idf){return list.map(x=>[prio(idf(x)),x]).sort((a,b)=>a[0]-b[0]).map(p=>p[1])}
+const MIX=['qcm','def','relier','vf','qsj','qcm','intrus','plan','cartes','def','vf','qcm'];
+function startManche(o){
+  const n=o.game==='ranger'?3:o.game==='relier'||o.game==='plan'?4:8;
+  M={o,i:0,n,res:[],miss:[],t0:Date.now(),litBefore:ALLC.filter(lit).length,used:new Set()};
+  $('#tabs').style.display='none';next();
+}
+function next(){
+  if(M.i>=M.n)return fin();
+  const g=M.o.game&&M.o.game!=='mix'?M.o.game:shuf(MIX)[0];
+  let r=null;for(let k=0;k<6&&!r;k++)r=GEN[g](M.o)||GEN[shuf(['qcm','def','vf'])[0]](M.o);
+  M.cur=r;M.i++;render();
+}
+function frame(label,body){
+  setApp(`<div class="top"><button class="x" id="quit" aria-label="Arrêter la manche">${ico('x',14)}</button><div class="bar"><i style="width:${(M.i-1)/M.n*100}%"></i></div><span class="serif" style="width:44px;text-align:right">${M.i}/${M.n}</span></div>
+  <div class="lab" style="margin-bottom:6px">${esc(label)}</div><div class="col" id="g" style="gap:12px">${body}</div><div id="after" class="col" style="margin-top:12px"></div>`);
+  $('#quit').onclick=()=>{M=null;go('home')};
+}
+function render(){M.cur.draw()}
+function result(items,html,ok){
+  for(const [id,good,lbl,ex] of items){mark(id,good);M.res.push(good);if(!good)M.miss.push([lbl,ex])}
+  logDay(items.length,items.filter(x=>x[1]).length);save();
+  $('#after').innerHTML=`${html?`<div class="fb ${ok?'ok':'ko'}">${html}</div>`:''}<button class="big" id="nx">${M.i>=M.n?'Voir le résultat':'Continuer'}</button>`;
+  $('#nx').onclick=next;$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+const conceptsIn=o=>o.pool&&o.kind!=='a'?o.pool:ALLC.filter(c=>!o.s||c.s===o.s);
+const auteursIn=o=>o.pool&&o.kind==='a'?o.pool:ALLA.filter(a=>!o.s||a.s===o.s);
+function fresh(list,idf){const l=pickBy(list.filter(x=>!M.used.has(idf(x))),idf);const x=l[0];if(x)M.used.add(idf(x));return x}
+const GEN={
+ qcm(o){const q=fresh(QCM.filter(q=>!o.s||q.s===o.s),q=>q.id);if(!q)return null;
+  const ord=shuf(q.o.map((t,i)=>i));let picked=new Set();
+  return {draw(){frame(`QCM · S${q.s}${q.m?' · plusieurs réponses':''}`,`<h2 style="font-size:21px">${esc(q.e)}</h2>${ord.map(i=>`<button class="opt" data-i="${i}">${esc(q.o[i])}</button>`).join('')}${q.m?'<button class="soft" id="val" style="background:var(--chip)">Valider</button>':''}`);
+   const done=()=>{const good=q.b.length===picked.size&&q.b.every(i=>picked.has(i));
+     for(const b of document.querySelectorAll('.opt')){const i=+b.dataset.i;b.disabled=true;b.classList.remove('sel');b.classList.add(q.b.includes(i)?'ok':picked.has(i)?'ko':'dim')}
+     const why=[...picked].filter(i=>!q.b.includes(i)&&q.f&&q.f[i]).map(i=>`<br><b>${esc(q.o[i])} :</b> ${esc(q.f[i])}`).join('');
+     result([[q.id,good,q.e,q.x]],`<b>${good?'Juste.':'Pas encore.'}</b> ${esc(q.x)}${why}`,good)};
+   for(const b of document.querySelectorAll('.opt'))b.onclick=()=>{const i=+b.dataset.i;if(q.m){picked.has(i)?picked.delete(i):picked.add(i);b.classList.toggle('sel')}else{picked.add(i);done()}};
+   if(q.m)$('#val').onclick=()=>{if(picked.size){$('#val').remove();done()}};}}},
+ def(o){const c=fresh(conceptsIn(o),c=>c.key);if(!c)return null;
+  const near=shuf(ALLC.filter(x=>x!==c&&x.def!==c.def&&Math.abs(x.s-c.s)<=3));const ds=shuf([c,...near.slice(0,2)]);
+  return {draw(){frame('BONNE DÉFINITION ?',`<h2>Quelle est la bonne définition ?</h2><div class="card" style="text-align:center"><div class="lab">CONCEPT · S${c.s}</div><div class="serif" style="font-size:26px;margin-top:4px">${esc(c.terme)}</div></div>${ds.map((x,i)=>`<button class="opt" data-i="${i}">${esc(x.def)}</button>`).join('')}`);
+   for(const b of document.querySelectorAll('.opt'))b.onclick=()=>{const x=ds[+b.dataset.i],good=x===c;
+    document.querySelectorAll('.opt').forEach((bb,i)=>{bb.disabled=true;bb.classList.add(ds[i]===c?'ok':bb===b?'ko':'dim')});
+    const traps=ds.filter(d=>d!==c).map(d=>`« ${esc(d.terme)} » (S${d.s}${d.auteur?', '+esc(authName(d)):''})`).join(' et ');
+    result([[c.key,good,c.terme,c.def]],`<b>${good?'Juste.':'Pas encore.'}</b> Les deux autres définitions sont ${traps}.`,good)}}}},
+ relier(o){let as=auteursIn(o).filter(a=>a.concept);as=pickBy(as,a=>a.key);const pick=[];const seenC=new Set();for(const a of as){const k=a.concept.toLowerCase();if(!seenC.has(k)){seenC.add(k);pick.push(a)}if(pick.length===5)break}
+  if(pick.length<3)return null;const L=shuf(pick),R=shuf(pick);let sel=null,done=0;const bad=new Set();
+  return {draw(){frame('RELIER · AUTEUR ↔ CONCEPT',`<h2>Relie chaque auteur à son concept</h2><div class="grid2"><div class="col">${L.map((a,i)=>`<button class="opt c" data-l="${i}">${esc(a.nom)}</button>`).join('')}</div><div class="col">${R.map((a,i)=>`<button class="opt c" data-r="${i}" style="font-size:14px">${esc(a.concept)}</button>`).join('')}</div></div><div class="sub" id="hint">Touche un auteur, puis son concept.</div>`);
+   for(const b of document.querySelectorAll('[data-l]'))b.onclick=()=>{if(b.disabled)return;document.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel'));sel=+b.dataset.l;b.classList.add('sel')};
+   for(const b of document.querySelectorAll('[data-r]'))b.onclick=()=>{if(sel===null||b.disabled)return;const a=L[sel],r=R[+b.dataset.r];const lb=document.querySelector(`[data-l="${sel}"]`);
+    if(a===r){lb.classList.remove('sel');lb.classList.add('ok');b.classList.add('ok');lb.disabled=b.disabled=true;done++;$('#hint').innerHTML=`<b>${esc(a.nom)} → ${esc(a.concept)}</b> · S${a.s}. ${esc(a.phrase.split('. ')[0])}.`;sel=null;
+     if(done===L.length)result(L.map(a=>[a.key,!bad.has(a),`${a.nom} → ${a.concept}`,a.phrase]),bad.size?'':'<b>Sans faute.</b>',!bad.size)}
+    else{bad.add(a);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300)}};}}},
+ vf(o){const all=scopeS(o).flatMap(s=>s.vf.map((v,i)=>({...v,id:`v:${s.n}:${i}`,s:s.n})));const v=fresh(all,v=>v.id);if(!v)return null;
+  return {draw(){frame(`VRAI OU FAUX · S${v.s}`,`<div class="card" style="min-height:200px;display:flex;align-items:center"><div class="serif" style="font-size:22px;line-height:1.3">${esc(v.a)}</div></div><div class="grid2"><button class="opt c" data-v="0" style="min-height:62px;font-size:18px">Faux</button><button class="opt c" data-v="1" style="min-height:62px;font-size:18px">Vrai</button></div>`);
+   for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{const good=(b.dataset.v==='1')===v.v;document.querySelectorAll('[data-v]').forEach(x=>{x.disabled=true;x.classList.add((x.dataset.v==='1')===v.v?'ok':x===b?'ko':'dim')});
+    result([[v.id,good,v.a,v.e]],`<b>${v.v?'Vrai.':'Faux.'}</b> ${esc(v.e)}`,good)}}}},
+ qsj(o){const all=scopeS(o).flatMap(s=>s.qsj.map((q,i)=>({...q,s:s.n,id:`q:${s.n}:${q.auteur}`})));const q=fresh(all,q=>q.id);if(!q)return null;
+  const a=ALLA.find(x=>x.s===q.s&&x.id===q.auteur)||ALLA.find(x=>x.id===q.auteur);if(!a)return null;
+  const others=shuf(ALLA.filter(x=>x.nom!==a.nom&&Math.abs(x.s-a.s)<=2)).filter((x,i,arr)=>arr.findIndex(y=>y.nom===x.nom)===i).slice(0,3);const ch=shuf([a,...others]);let k=1;
+  return {draw(){const pts=()=>Math.max(1,q.indices.length+1-k);
+   frame('QUI SUIS-JE ?',`<h2>Qui suis-je ?</h2><div class="col" id="ind"></div><button class="ghost" id="more"></button><div class="grid2">${ch.map((x,i)=>`<button class="opt c" data-i="${i}">${esc(x.nom)}</button>`).join('')}</div>`);
+   const show=()=>{$('#ind').innerHTML=q.indices.slice(0,k).map((t,i)=>`<div class="card" style="padding:12px 14px"><b class="lab">${i+1} ·</b> ${esc(t)}</div>`).join('');const m=$('#more');if(m){if(k>=q.indices.length)m.remove();else m.textContent=`Indice suivant (il te resterait ${pts()-1} point${pts()-1>1?'s':''})`}};
+   show();$('#more').onclick=()=>{k++;show()};
+   for(const b of document.querySelectorAll('[data-i]'))b.onclick=()=>{const x=ch[+b.dataset.i],good=x===a;document.querySelectorAll('[data-i]').forEach((bb,i)=>{bb.disabled=true;bb.classList.add(ch[i]===a?'ok':bb===b?'ko':'dim')});$('#more')&&$('#more').remove();k=q.indices.length;show();
+    result([[q.id,good,a.nom,a.phrase]],`<b>${good?`Trouvé : ${pts()} point${pts()>1?'s':''}.`:`C'était ${esc(a.nom)}.`}</b> ${esc(cap(a.concept))}. ${esc(a.phrase)}`,good)}}}},
+ intrus(o){const all=scopeS(o).flatMap(s=>s.intrus.map((q,i)=>({...q,s:s.n,id:`i:${s.n}:${i}`})));const q=fresh(all,q=>q.id);if(!q)return null;const ord=shuf([0,1,2,3]);
+  return {draw(){frame(`L'INTRUS · S${q.s}`,`<h2>Lequel n'a rien à faire là ?</h2><div class="grid2">${ord.map(i=>`<button class="opt c" data-i="${i}" style="min-height:84px">${esc(q.items[i])}</button>`).join('')}</div>`);
+   for(const b of document.querySelectorAll('[data-i]'))b.onclick=()=>{const good=+b.dataset.i===q.intrus;document.querySelectorAll('[data-i]').forEach(x=>{x.disabled=true;x.classList.add(+x.dataset.i===q.intrus?'ok':x===b?'ko':'dim')});
+    result([[q.id,good,'Intrus : '+q.items[q.intrus],q.raison]],`<b>L'intrus : ${esc(q.items[q.intrus])}.</b> ${esc(q.raison)}`,good)}}}},
+ cartes(o){const useA=o.kind==='a'||(!o.pool&&Math.random()<.3);const x=useA?fresh(auteursIn(o),a=>a.key):fresh(conceptsIn(o),c=>c.key);if(!x)return null;
+  const front=useA?x.nom:x.terme,back=useA?`<b>${esc(x.concept)}</b>${x.date?' · '+esc(x.date):''}<br>${esc(x.phrase)}`:`${esc(x.def)}${x.auteur?`<br><span class="sub">${esc(authName(x))}</span>`:''}`;
+  return {draw(){frame(`CARTES · S${x.s}`,`<button class="flip" id="fl"><div class="lab">${useA?'AUTEUR':'CONCEPT'} · TOUCHE POUR RETOURNER</div><div class="serif" style="font-size:28px">${esc(front)}</div><div class="sub">Dis-toi la réponse d'abord.</div></button>`);
+   $('#fl').onclick=()=>{const f=$('#fl');f.onclick=null;f.innerHTML=`<div class="lab">${esc(front)}</div><div style="font-size:16px;line-height:1.5">${back}</div>`;
+    $('#after').innerHTML=`<div class="grid2"><button class="soft" data-k="0">Pas encore</button><button class="soft" data-k="1">Je savais</button></div>`;
+    for(const b of document.querySelectorAll('[data-k]'))b.onclick=()=>{const good=b.dataset.k==='1';result([[x.key,good,front,useA?x.phrase:x.def]],'',good)}}}}},
+ plan(o){const all=scopeS(o).flatMap(s=>s.defis.map(d=>({...d,s:s.n})));const d=fresh(all,d=>d.id);if(!d)return null;
+  const good=d.g.slice(0,5);const pool=shuf(all.filter(x=>x!==d&&x.s===d.s).flatMap(x=>x.g));const alt=shuf(S.flatMap(s=>s.defis).filter(x=>x.id!==d.id).flatMap(x=>x.g));
+  const wrong=[...pool,...alt].filter(t=>!good.includes(t)).slice(0,good.length>3?3:2);const items=shuf([...good.map(t=>[t,1]),...wrong.map(t=>[t,0])]);const pick=new Set();
+  return {draw(){frame(`PLAN MODÈLE · S${d.s}`,`<div class="card"><div class="lab">QUESTION OUVERTE</div><div style="font-weight:700;margin-top:4px">${esc(d.e)}</div></div><div class="sub">Choisis les éléments qui appartiennent au plan modèle.</div>${items.map((x,i)=>`<button class="opt" data-i="${i}" style="font-size:14px">${esc(x[0])}</button>`).join('')}<button class="soft" id="val" style="background:var(--chip)">Valider</button>`);
+   for(const b of document.querySelectorAll('[data-i]'))b.onclick=()=>{const i=+b.dataset.i;pick.has(i)?pick.delete(i):pick.add(i);b.classList.toggle('sel')};
+   $('#val').onclick=()=>{$('#val').remove();let err=0;document.querySelectorAll('[data-i]').forEach(b=>{const i=+b.dataset.i,it=items[i];b.disabled=true;b.classList.remove('sel');if(it[1]&&pick.has(i))b.classList.add('ok');else if(it[1]){b.classList.add('ok');b.style.opacity='.6';err++}else if(pick.has(i)){b.classList.add('ko');err++}else b.classList.add('dim')});
+    const ok=err===0;result([[d.id,ok,d.e,d.m||d.g.join(' ; ')]],`<b>${ok?'Plan complet.':`${err} élément${err>1?'s':''} à revoir.`}</b> Les éléments en vert forment le plan modèle.${d.m?`<details style="margin-top:8px"><summary style="font-weight:800;cursor:pointer">Lire la réponse modèle</summary><p style="margin:8px 0 0">${esc(d.m)}</p></details>`:''}`,ok)}}}},
+ ranger(o){const ss=shuf(S).slice(0,5);const want=ss.slice().sort((a,b)=>a.n-b.n);let k=0,err=0;
+  return {draw(){frame('RANGE LES SÉANCES',`<h2>Touche les séances dans l'ordre du cours</h2>${ss.map(s=>`<button class="opt" data-n="${s.n}"><span class="serif" style="display:inline-block;width:28px;color:var(--mut)" data-pos>?</span>${esc(s.titre)}</button>`).join('')}`);
+   for(const b of document.querySelectorAll('[data-n]'))b.onclick=()=>{if(b.disabled)return;const n=+b.dataset.n;if(n===want[k].n){b.disabled=true;b.classList.add('ok');b.querySelector('[data-pos]').textContent='S'+n;k++;if(k===want.length){logDay(1,err?0:1);M.res.push(!err);save();$('#after').innerHTML=`<div class="fb ${err?'ko':'ok'}"><b>${err?`${err} hésitation${err>1?'s':''}.`:'Dans l\'ordre, sans faute.'}</b> ${want.map(s=>'S'+s.n+' '+esc(s.court||'')).join(' · ')}</div><button class="big" id="nx">${M.i>=M.n?'Voir le résultat':'Continuer'}</button>`;$('#nx').onclick=next}}
+    else{err++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300)}}}}}
+};
+function fin(){
+  const ok=M.res.filter(Boolean).length,tot=M.res.length,s=Math.round((Date.now()-M.t0)/1000),gain=ALLC.filter(lit).length-M.litBefore;const o=M.o;
+  const msg=tot&&ok/tot>=.8?'Belle manche':ok/tot>=.5?'Ça rentre':'Ces notions vont revenir';
+  setApp(`<div style="text-align:center;padding:18px 0 8px"><div class="score">${ok}<span class="muted" style="font-size:34px"> / ${tot}</span></div><h2 style="margin-top:10px">${msg}</h2><div class="sub">${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} · ${streak()} jour${streak()>1?'s':''} d'affilée</div></div>
+  <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 14px"><div class="card" style="text-align:center;padding:10px"><div class="serif" style="font-size:22px">${gain>=0?'+'+gain:gain}</div><div class="sub" style="font-size:12px">feuilles</div></div><div class="card" style="text-align:center;padding:10px"><div class="serif" style="font-size:22px">${ALLC.filter(lit).length}</div><div class="sub" style="font-size:12px">sur ${ALLC.length}</div></div><div class="card" style="text-align:center;padding:10px"><div class="serif" style="font-size:22px">${(P.days[dayK()]||[0])[0]}</div><div class="sub" style="font-size:12px">aujourd'hui</div></div></div>
+  ${M.miss.length?`<div class="lab" style="margin-bottom:8px">À REVOIR · ELLES REVIENDRONT</div><div class="col">${M.miss.slice(0,6).map(([l,e])=>`<div class="card" style="padding:12px 14px"><b style="color:var(--kot)">${esc(l)}</b><div class="sub" style="font-size:14px;margin-top:3px">${esc(e)}</div></div>`).join('')}</div>`:''}
+  <div class="col" style="margin-top:16px"><button class="big" id="again">Encore une ?</button><button class="soft" id="home">Retour à l'accueil</button></div>`);
+  $('#again').onclick=()=>startManche(o);$('#home').onclick=()=>{M=null;go('home')};
+}
+
+/* ---------- démarrage ---------- */
+const b64={dec:s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc:u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)}};
+const KEY_LS='fc-cle-v1';
+const cleanCode=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+async function decryptWith(key,blob){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64.dec(blob.iv)},key,b64.dec(blob.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function keyFromCode(code,blob){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64.dec(blob.salt),iterations:blob.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt'])}
+function lockScreen(blob,msg){
+  document.querySelector('nav')&&(document.querySelector('nav').style.display='none');
+  setApp(`<div class="col" style="justify-content:center;gap:14px;min-height:80vh">
+  <div class="lab">LSEXM2713 · RÉVISION</div>
+  <h1 style="margin:0">Famille/Couple</h1>
+  <label for="code" class="sub">Tape ton code une seule fois : l'iPhone s'en souviendra.</label>
+  <input id="code" style="height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:17px;background:var(--card);color:var(--ink)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx">
+  <button class="big" id="go">Déverrouiller</button>
+  <p id="err" style="margin:0;font-size:14px;color:var(--kot);min-height:20px">${msg||''}</p></div>`);
+  const run=async()=>{const btn=$('#go');btn.textContent='Vérification…';btn.disabled=true;
+    try{const key=await keyFromCode(cleanCode($('#code').value),blob);const data=await decryptWith(key,blob);localStorage.setItem(KEY_LS,b64.enc(new Uint8Array(await crypto.subtle.exportKey('raw',key))));start(key,data)}
+    catch(e){lockScreen(blob,'Ce code ne fonctionne pas. Vérifie-le et réessaie.')}};
+  $('#go').onclick=run;$('#code').onkeydown=e=>{if(e.key==='Enter')run()};
+}
+function start(key,data){
+  KEY=key;D=data.d;AUDIO=data.a||[];
+  document.querySelector('nav')&&(document.querySelector('nav').style.display='');
+  S=D.seances;QCM=D.qcm;
+  for(const s of S){for(const c of s.concepts)ALLC.push({...c,s:s.n,key:`c:${s.n}:${c.id}`});for(const a of s.auteurs)ALLA.push({...a,s:s.n,key:`a:${s.n}:${a.id}`})}
+  GAMES[3][2]=`${QCM.length} questions`;
+  go('home');
+}
+async function boot(){
+  P=load();
+  let blob;
+  try{blob=await(await fetch('data.enc',{cache:'no-cache'})).json()}catch(e){setApp('<div class="loading">Le cours n\'a pas pu se charger. Vérifie ta connexion et rouvre l\'app.</div>');return}
+  const k=localStorage.getItem(KEY_LS);
+  if(k){try{const key=await crypto.subtle.importKey('raw',b64.dec(k),'AES-GCM',true,['decrypt']);return start(key,await decryptWith(key,blob))}catch(e){localStorage.removeItem(KEY_LS)}}
+  lockScreen(blob);
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(cur){P.audio[cur]=au.currentTime;}try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}push()}});
+boot();
+}
+</script>
+</body>
+</html>

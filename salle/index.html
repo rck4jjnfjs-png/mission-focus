@@ -29,13 +29,15 @@ button{font-family:inherit; color:inherit; cursor:pointer}
     radial-gradient(120% 55% at 50% -8%, rgba(110,145,200,0.28) 0%, rgba(110,145,200,0) 62%),
     linear-gradient(180deg, #1C2738 0%, #0F1625 46%, #070A12 100%);}
 .screen{position:absolute; inset:0; padding:calc(var(--top) + 10px) 0 calc(var(--bot) + 10px); display:flex; flex-direction:column; align-items:center;
-  transition:transform .42s cubic-bezier(.2,.85,.25,1), opacity .42s ease; will-change:transform}
-.screen.off-right{transform:translateX(100%); opacity:0; pointer-events:none}
-.screen.off-left{transform:translateX(-28%); opacity:0; pointer-events:none}
+  background:
+    radial-gradient(rgba(255,255,255,0.045) 0.8px, transparent 1.3px) 0 0 / 16px 16px,
+    radial-gradient(120% 55% at 50% -8%, rgba(110,145,200,0.28) 0%, rgba(110,145,200,0) 62%),
+    linear-gradient(180deg, #1C2738 0%, #0F1625 46%, #070A12 100%);
+  box-shadow:-12px 0 30px rgba(0,0,0,.45);
+  transition:transform .38s cubic-bezier(.32,.72,0,1), filter .38s cubic-bezier(.32,.72,0,1); will-change:transform}
+.screen.off-right{transform:translateX(100%); pointer-events:none}
+.screen.off-left{transform:translateX(-30%); filter:brightness(.55); pointer-events:none}
 .scroll{overflow-y:auto; -webkit-overflow-scrolling:touch; width:100%; flex:1; display:flex; flex-direction:column; align-items:center}
-.enter > *{animation:enter .55s cubic-bezier(.2,.85,.25,1) both}
-.enter > *:nth-child(2){animation-delay:.05s} .enter > *:nth-child(3){animation-delay:.1s} .enter > *:nth-child(4){animation-delay:.15s} .enter > *:nth-child(5){animation-delay:.2s} .enter > *:nth-child(6){animation-delay:.25s}
-@keyframes enter{0%{opacity:0; transform:translateX(40px)}100%{opacity:1; transform:none}}
 
 /* ---------- Accueil ---------- */
 .dial{position:relative; width:348px; height:348px; margin-top:auto; transform:scale(var(--dz,1))}
@@ -331,7 +333,7 @@ function setRoll(el, v) {
 const stack = ['s-home'];
 function go(id) {
   const cur = $(stack[stack.length - 1]); const nxt = $(id);
-  cur.classList.add('off-left'); nxt.classList.remove('off-right', 'off-left');
+  nxt.style.zIndex = String(stack.length + 1); cur.classList.add('off-left'); nxt.classList.remove('off-right', 'off-left');
   nxt.classList.remove('enter'); void nxt.offsetWidth; nxt.classList.add('enter');
   stack.push(id);
 }

@@ -69,7 +69,7 @@ button{font-family:inherit; color:inherit; cursor:pointer}
 /* rolling digits */
 .roll{display:inline-flex}
 .roll .col{display:inline-block; overflow:hidden; text-align:center; transition:width .28s ease, opacity .28s ease}
-.roll .strip{display:block; transition:transform .32s cubic-bezier(.22,1.2,.36,1)}
+.roll .strip{display:block; transition:transform .34s cubic-bezier(.2,.8,.2,1)}
 .roll .strip span{display:block}
 
 /* toast */
@@ -243,7 +243,7 @@ textarea.enon{width:calc(100% - 40px); max-width:400px; flex:1; min-height:260px
       <label class="lrow" style="cursor:pointer"><span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7.5 13.5 12 9l4.5 4.5M5 4.5h14"/></svg></span><span class="t"><b>Restaurer depuis Excel</b><span>Nouvel iPhone ou app supprimée par erreur</span></span><input type="file" id="do-import" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
     </div>
     <p class="note">Progrès, régularité et trophées arriveront dans une prochaine version.</p>
-    <p class="note" style="margin-top:6px; color:#4F5A6E">Version 4 · ouverture depuis le bouton</p>
+    <p class="note" style="margin-top:6px; color:#4F5A6E">Version 5</p>
     <div class="toast" id="toast-suivi" style="bottom:calc(var(--bot) + 40px)"></div>
   </section>
 
@@ -322,13 +322,15 @@ function makeRoll(el, cols, h, colW) {
   }
   el._roll = { strips, h, colW, cols };
 }
-function setRoll(el, v) {
-  const r = el._roll; const str = String(Math.max(0, Math.round(v))); const lead = str.length; const full = str.padStart(r.cols, '0').slice(-r.cols);
+function setRoll(el, v, instant) {
+  const r = el._roll;
+  if (instant) r.strips.forEach((o) => { o.c.style.transition = 'none'; o.s.style.transition = 'none'; }); const str = String(Math.max(0, Math.round(v))); const lead = str.length; const full = str.padStart(r.cols, '0').slice(-r.cols);
   r.strips.forEach((o, i) => {
     const vis = i >= r.cols - lead;
     o.c.style.width = vis ? r.colW : '0px'; o.c.style.opacity = vis ? '1' : '0';
     o.s.style.transform = 'translateY(' + (-Number(full[i]) * r.h) + 'px)';
   });
+  if (instant) { void el.offsetWidth; r.strips.forEach((o) => { o.c.style.transition = ''; o.s.style.transition = ''; }); }
 }
 
 /* ================= Navigation ================= */
@@ -337,7 +339,8 @@ function go(id, src) {
   const cur = $(stack[stack.length - 1]); const nxt = $(id);
   if (src && src.getBoundingClientRect) { const r = src.getBoundingClientRect(); nxt.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); nxt.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
   else { nxt.style.setProperty('--ox', '50%'); nxt.style.setProperty('--oy', '50%'); }
-  nxt.style.zIndex = String(stack.length + 1); cur.classList.add('off-left'); nxt.classList.remove('off-right', 'off-left');
+  nxt.style.zIndex = String(stack.length + 1); cur.classList.add('off-left');
+  nxt.style.transition = 'none'; nxt.classList.remove('off-right', 'off-left'); void nxt.offsetWidth; nxt.style.transition = '';
   nxt.classList.remove('enter'); void nxt.offsetWidth; nxt.classList.add('enter');
   stack.push(id);
 }
@@ -430,10 +433,11 @@ function renderHome(firstOpen) {
   else {
     if (!td._built) {
       td.innerHTML = '<span class="n" id="t-n"></span><span class="w" id="t-w"></span><span class="dot">·</span><span class="n" id="t-m"></span><span style="margin-left:7px">min</span>';
-      makeRoll($('t-n'), 2, 34, '0.6em'); makeRoll($('t-m'), 3, 34, '0.6em'); setRoll($('t-n'), 0); setRoll($('t-m'), 0); td._built = true;
+      makeRoll($('t-n'), 2, 34, '0.6em'); makeRoll($('t-m'), 3, 34, '0.6em'); td._built = true; firstOpen = true;
     }
     $('t-w').textContent = list.length > 1 ? 'ateliers' : 'atelier';
-    requestAnimationFrame(() => requestAnimationFrame(() => { setRoll($('t-n'), list.length); setRoll($('t-m'), total); }));
+    if (firstOpen) { setRoll($('t-n'), list.length, true); setRoll($('t-m'), total, true); }
+    else requestAnimationFrame(() => requestAnimationFrame(() => { setRoll($('t-n'), list.length); setRoll($('t-m'), total); }));
   }
 }
 function comet() {
@@ -451,8 +455,7 @@ window.addEventListener('resize', fitDial);
 buildDial(); fitDial();
 
 $('knob').addEventListener('click', () => {
-  const box = $('wavebox'); box.innerHTML = '<span class="wave"></span>'; setTimeout(() => { box.innerHTML = ''; }, 1150);
-  setTimeout(() => openAtelier(), 60);
+  openAtelier();
 });
 $('go-suivi').addEventListener('click', () => { renderSuivi(); go('s-suivi', $('go-suivi')); });
 
@@ -541,9 +544,9 @@ $('btn-next').addEventListener('click', () => {
 });
 $('btn-end').addEventListener('click', () => {
   const a = record();
-  openQuest(todayKey(), a, $('btn-end'));
+  openQuest(todayKey(), a, $('knob'));
   // l'écran Atelier sort de la pile : le retour depuis le questionnaire ramène à l'accueil
-  const i = stack.indexOf('s-atelier'); if (i > -1) { stack.splice(i, 1); const at = $('s-atelier'); setTimeout(() => { at.style.transition = 'none'; at.classList.remove('off-left', 'enter'); at.classList.add('off-right'); void at.offsetWidth; at.style.transition = ''; }, 600); }
+  const i = stack.indexOf('s-atelier'); if (i > -1) { stack.splice(i, 1); const at = $('s-atelier'); at.style.transition = 'none'; at.classList.remove('off-left', 'enter'); at.classList.add('off-right'); void at.offsetWidth; at.style.transition = ''; }
   if (a) lastCount = Math.max(-1, lastCount);
 });
 

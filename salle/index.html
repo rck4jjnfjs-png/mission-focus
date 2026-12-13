@@ -33,10 +33,11 @@ button{font-family:inherit; color:inherit; cursor:pointer}
     radial-gradient(rgba(255,255,255,0.045) 0.8px, transparent 1.3px) 0 0 / 16px 16px,
     radial-gradient(120% 55% at 50% -8%, rgba(110,145,200,0.28) 0%, rgba(110,145,200,0) 62%),
     linear-gradient(180deg, #1C2738 0%, #0F1625 46%, #070A12 100%);
-  box-shadow:-12px 0 30px rgba(0,0,0,.45);
-  transition:transform .38s cubic-bezier(.32,.72,0,1), filter .38s cubic-bezier(.32,.72,0,1); will-change:transform}
-.screen.off-right{transform:translateX(100%); pointer-events:none}
-.screen.off-left{transform:translateX(-30%); filter:brightness(.55); pointer-events:none}
+  --ox:50%; --oy:50%;
+  clip-path:circle(150% at var(--ox) var(--oy)); -webkit-clip-path:circle(150% at var(--ox) var(--oy));
+  transition:clip-path .6s cubic-bezier(.45,.05,.2,1), -webkit-clip-path .6s cubic-bezier(.45,.05,.2,1)}
+.screen.off-right{clip-path:circle(0px at var(--ox) var(--oy)); -webkit-clip-path:circle(0px at var(--ox) var(--oy)); pointer-events:none}
+.screen.off-left{pointer-events:none}
 .scroll{overflow-y:auto; -webkit-overflow-scrolling:touch; width:100%; flex:1; display:flex; flex-direction:column; align-items:center}
 
 /* ---------- Accueil ---------- */
@@ -331,8 +332,10 @@ function setRoll(el, v) {
 
 /* ================= Navigation ================= */
 const stack = ['s-home'];
-function go(id) {
+function go(id, src) {
   const cur = $(stack[stack.length - 1]); const nxt = $(id);
+  if (src && src.getBoundingClientRect) { const r = src.getBoundingClientRect(); nxt.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); nxt.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
+  else { nxt.style.setProperty('--ox', '50%'); nxt.style.setProperty('--oy', '50%'); }
   nxt.style.zIndex = String(stack.length + 1); cur.classList.add('off-left'); nxt.classList.remove('off-right', 'off-left');
   nxt.classList.remove('enter'); void nxt.offsetWidth; nxt.classList.add('enter');
   stack.push(id);
@@ -340,7 +343,7 @@ function go(id) {
 function back(toHome) {
   if (stack.length < 2) return;
   const cur = $(stack.pop()); cur.classList.add('off-right'); cur.classList.remove('enter');
-  if (toHome) { while (stack.length > 1) { const s = $(stack.pop()); s.classList.add('off-right'); s.classList.remove('off-left', 'enter'); } }
+  if (toHome) { while (stack.length > 1) { const s = $(stack.pop()); s.style.transition = 'none'; s.classList.add('off-right'); s.classList.remove('off-left', 'enter'); void s.offsetWidth; s.style.transition = ''; } }
   const prev = $(stack[stack.length - 1]); prev.classList.remove('off-left');
   if (stack[stack.length - 1] === 's-home') renderHome(false);
   if (stack[stack.length - 1] === 's-suivi') renderSuivi();
@@ -448,9 +451,9 @@ buildDial(); fitDial();
 
 $('knob').addEventListener('click', () => {
   const box = $('wavebox'); box.innerHTML = '<span class="wave"></span>'; setTimeout(() => { box.innerHTML = ''; }, 1150);
-  setTimeout(() => openAtelier(), 140);
+  setTimeout(() => openAtelier(), 60);
 });
-$('go-suivi').addEventListener('click', () => { renderSuivi(); go('s-suivi'); });
+$('go-suivi').addEventListener('click', () => { renderSuivi(); go('s-suivi', $('go-suivi')); });
 
 /* ================= Atelier ================= */
 const ICONS = {
@@ -482,7 +485,7 @@ function openAtelier() {
   document.querySelectorAll('.tile').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
   $('zones').classList.add('idle'); setRoll($('num-d'), 0); setRoll($('num-m'), 0); $('lab-d').textContent = 'Distance (m)';
   $('btn-next').disabled = true;
-  go('s-atelier');
+  go('s-atelier', $('knob'));
 }
 function pick(dev) {
   stopRep(); closeEdit(true);
@@ -537,15 +540,15 @@ $('btn-next').addEventListener('click', () => {
 });
 $('btn-end').addEventListener('click', () => {
   const a = record();
-  openQuest(todayKey(), a);
+  openQuest(todayKey(), a, $('btn-end'));
   // l'écran Atelier sort de la pile : le retour depuis le questionnaire ramène à l'accueil
-  const i = stack.indexOf('s-atelier'); if (i > -1) { stack.splice(i, 1); const at = $('s-atelier'); setTimeout(() => { at.classList.remove('off-left', 'enter'); at.classList.add('off-right'); }, 450); }
+  const i = stack.indexOf('s-atelier'); if (i > -1) { stack.splice(i, 1); const at = $('s-atelier'); setTimeout(() => { at.style.transition = 'none'; at.classList.remove('off-left', 'enter'); at.classList.add('off-right'); void at.offsetWidth; at.style.transition = ''; }, 600); }
   if (a) lastCount = Math.max(-1, lastCount);
 });
 
 /* ================= Questionnaire ================= */
 let q = null;
-function openQuest(date, justSaved) {
+function openQuest(date, justSaved, src) {
   const prev = db.seances[date] || {};
   q = { date, flow: (prev.flow || Array(9).fill(null)).slice(), fierte: prev.fierte ?? null, journal: prev.journal || '' };
   const labels = (db.enonces && db.enonces.length === 9) ? db.enonces : DIMS;
@@ -566,7 +569,7 @@ function openQuest(date, justSaved) {
   js.innerHTML = '<h2>Journal</h2><textarea class="journal" id="q-journal" placeholder="Ce que tu veux noter sur cette séance…"></textarea>';
   w.appendChild(js); $('q-journal').value = q.journal;
   $('s-quest').querySelector('.scroll').scrollTop = 0;
-  go('s-quest');
+  go('s-quest', src);
 }
 function scaleItem(text, get, set) {
   const d = document.createElement('div'); d.className = 'item';
@@ -597,8 +600,8 @@ function renderSuivi() {
   if (db.lastExport) { const d = Math.floor((Date.now() - db.lastExport) / 86400000); $('sub-export').textContent = 'Dernier export : ' + (d === 0 ? 'aujourd’hui' : d === 1 ? 'hier' : 'il y a ' + d + ' jours'); }
   else $('sub-export').textContent = 'Sauvegarde de toutes tes données';
 }
-$('go-histo').addEventListener('click', () => { renderHisto(); go('s-histo'); });
-$('go-enon').addEventListener('click', () => { $('enon').value = (db.enonces || []).join('\n'); $('enon-msg').textContent = ''; go('s-enon'); });
+$('go-histo').addEventListener('click', () => { renderHisto(); go('s-histo', $('go-histo')); });
+$('go-enon').addEventListener('click', () => { $('enon').value = (db.enonces || []).join('\n'); $('enon-msg').textContent = ''; go('s-enon', $('go-enon')); });
 
 /* ================= Historique ================= */
 function renderHisto() {
@@ -621,7 +624,7 @@ function renderHisto() {
     else { const parts = []; parts.push(s.flowScore != null ? 'Flow ' + s.flowScore + '/45' : (s.flow && s.flow.some((x) => x !== null) ? 'Flow incomplet' : 'Flow non rempli')); parts.push(s.fierte != null ? 'Fierté ' + s.fierte + '/5' : 'Fierté non remplie'); txt = parts.join(' · '); }
     qb.className = 'arow q' + (s ? '' : ' todo');
     qb.innerHTML = '<span class="an">' + txt + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
-    qb.addEventListener('click', () => openQuest(k, false)); box.appendChild(qb);
+    qb.addEventListener('click', () => openQuest(k, false, qb)); box.appendChild(qb);
     h.appendChild(box);
   });
 }

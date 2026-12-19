@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-v2-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <style>
 :root{--ink:#111827;--txt:#1F2937;--mut:#4B5563;--mut2:#6B7280;--line:#E5E7EB;--soft:#F3F4F6;--blue:#1D4ED8;--green:#15803D;--rose:#E11D48;--yellow:#FACC15;
 --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
@@ -46,6 +46,24 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .cal .n{font-size:15px;font-weight:700;color:var(--ink)}
 .cal .c{position:absolute;right:7px;bottom:6px;font-size:15px;font-weight:800;color:var(--blue)}
 .cal .t{position:absolute;left:6px;bottom:6px;font-size:8px;font-weight:800;letter-spacing:0}
+.resbtn{border:0;border-radius:18px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left}
+.resbtn .ic{width:46px;height:46px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 46px}
+.rs{padding-bottom:calc(var(--sab) + 40px)}
+.rs .lg{display:flex;gap:18px;font-size:13px;color:var(--mut);align-items:center;margin-top:-4px}
+.rs .band{border:1.5px solid #475569;border-radius:14px;padding:12px 14px 8px}
+.rs .band h2{margin:0 0 4px;font-size:21px;font-weight:900;color:#475569}
+.rs section{margin-top:30px}
+.rs section h2{margin:0;font-size:24px;font-weight:900;line-height:1.15;padding-bottom:5px;border-bottom:2.5px solid currentColor;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+.rs h2 .ts{font-size:16px;font-weight:800}
+.rs h2 .ta{font-size:15px;font-weight:400;color:var(--mut2)}
+.rs h2 button{all:unset;cursor:pointer}
+.rs .sub{font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin:18px 0 2px}
+.rs .it{display:flex;align-items:flex-start;gap:11px;width:100%;border:0;background:none;text-align:left;padding:7px 0;font-size:17.5px;line-height:1.35;color:var(--ink);font-weight:400}
+.rs .it:active{background:var(--soft)}
+.rs .it .b{width:8px;height:8px;border-radius:4px;flex:0 0 8px;margin-top:.5em}
+.rs .au{font-size:14.5px;color:var(--mut2)}
+.pic{display:inline-block;margin-left:7px}
+.back2{height:56px;border-radius:16px;border:0;background:var(--soft);color:var(--ink);font-size:17px;font-weight:700;width:100%}
 </style>
 </head>
 <body>
@@ -70,6 +88,11 @@ const ICON = {
   P: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v4"/><path d="M8 21h8"/><path d="M7 6H4a3 3 0 0 0 3 4"/><path d="M17 6h3a3 3 0 0 1-3 4"/>'
 };
 const svg = (k, c, s) => `<svg width="${s || 26}" height="${s || 26}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const PIC_X = '<svg class="pic" width="8" height="16" viewBox="0 0 12 24" aria-label="examen 2025" style="vertical-align:-2px"><path d="M2.2 3.2 Q6 -0.6 9.8 3.2 L7.9 15.4 Q6 17.4 4.1 15.4 Z" fill="#DC2626"/><circle cx="6" cy="20.9" r="2.9" fill="#DC2626"/></svg>';
+const PIC_T = '<svg class="pic" width="18" height="5" viewBox="0 0 20 5.5" aria-label="concept transversal" style="vertical-align:3px"><rect width="20" height="5.5" rx="1.2" fill="#374151"/></svg>';
+const RES_IC = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4.5 6h.01"/><path d="M4.5 12h.01"/><path d="M4.5 18h.01"/></svg>';
+const RCOL = { F: '#475569', R: '#0891B2', Q: '#16A34A', A: '#EA580C', AU: '#7C3AED', EM: '#DB2777', P: '#DC2626' };
+let FL = [], resY = 0;
 const BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 let D = null, BY = {}, TH = {}, V = {};
 const app = document.getElementById('app');
@@ -95,7 +118,9 @@ function go(h) { location.hash = h; }
 function render() {
   if (!D) return;
   const h = location.hash.replace('#', '');
+  if (h === 'resume') { vResume(); window.scrollTo(0, resY); return; }
   window.scrollTo(0, 0);
+  if (h.startsWith('f/') && FL[+h.slice(2)]) return vFiche(+h.slice(2));
   if (h === 'cal') return vCal();
   if (h.startsWith('c/') && deck && deck.key === h.slice(2)) return vCard();
   vHome();
@@ -114,9 +139,61 @@ function vHome() {
     <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--rose)">${esc(dname)}</span><h1 class="hd" style="margin:0;font-size:30px;line-height:1.1">Aujourd'hui</h1></div>
     ${pastille}
   </header>
+  <button class="resbtn" id="res"><span class="ic">${RES_IC}</span><b class="hd" style="font-size:21px;color:#fff">Résumé</b></button>
   <div class="grid">${tiles.map(([k, n, sub]) => `<button class="tile" data-open="${k}" style="background:${COL[k][0]}"><span class="ic">${svg(k, COL[k][1])}</span><span style="display:flex;flex-direction:column;gap:4px"><b>${esc(n)}</b><span style="color:${COL[k][1]}">${sub}</span></span></button>`).join('')}</div>
   </div>`;
   app.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openDeck(b.dataset.open));
+  document.getElementById('res').onclick = () => { resY = 0; go('resume'); };
+}
+
+/* résumé : la feuille 1 en une colonne */
+function itemHTML(it, n, col) {
+  const au = it.a ? ` <span class="au">${esc(it.a)}</span>` : '';
+  return `<button class="it" data-f="${n}"><span class="b" style="background:${col}"></span><span>${esc(it.l)}${au}${it.x ? PIC_X : ''}${it.r ? PIC_T : ''}</span></button>`;
+}
+function vResume() {
+  let h = `<div class="screen rs" style="gap:14px">
+  <div class="bar"><button class="back" data-go="" aria-label="Retour à l'accueil">${BACK}</button><h1 class="hd">Résumé</h1></div>
+  <div class="lg"><span>${PIC_X.replace('class="pic"', 'class="pic" style="margin:0 6px 0 0;vertical-align:-2px"')}examen 2025</span><span>${PIC_T.replace('class="pic"', 'class="pic" style="margin:0 6px 0 0;vertical-align:3px"')}concept transversal</span></div>`;
+  D.resume.forEach((th, ti) => {
+    const col = RCOL[th.k];
+    const items = (g) => g.it.map((it) => itemHTML(it, it.n, col)).join('');
+    if (th.k === 'F') { h += `<div class="band"><h2>${esc(th.t)}</h2>${items(th.g[0])}</div>`; return; }
+    const title = esc(th.t) + (th.sub ? ` <span class="ts">${esc(th.sub)}</span>` : '') + (th.a ? ` <span class="ta">${esc(th.a)}</span>` : '') + (th.r ? PIC_T : '');
+    h += `<section><h2 style="color:${col}">${th.tn !== undefined ? `<button data-f="${th.tn}">${title}</button>` : title}</h2>`;
+    th.g.forEach((g) => { h += (g.s ? `<div class="sub" style="color:${col}">${esc(g.s)}</div>` : '') + items(g); });
+    h += '</section>';
+  });
+  app.innerHTML = h + '</div>';
+  app.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { resY = window.scrollY; go('f/' + b.dataset.f); });
+}
+function vFiche(n) {
+  const f = FL[n], col = RCOL[f.k];
+  const cs = f.ids.map((id) => BY[id]);
+  const block = (c) => {
+    seen(c.id);
+    const o = c.ty === 'o';
+    const th = c.t.map((t) => `<span class="chip" style="background:${COL[t][0]};color:${COL[t][1]}">${esc(TH[t])}</span>`).join(' ');
+    return `<div style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="pill ${o ? 'p-o' : 'p-c'}">${o ? 'OUTIL' : 'CONCEPT'}</span>${c.x ? `<span class="pill p-x">EXAMEN 2025 · ${c.x}</span>` : ''}</div>
+    <h2 class="hd" style="margin:0;font-size:${cs.length > 1 ? 23 : 27}px;line-height:1.15">${esc(c.n)}</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:5px">${th}</div>
+    <p class="def" style="border-left:3px solid ${o ? 'var(--green)' : 'var(--blue)'};padding-left:12px">${c.d}</p>
+    ${linksHTML(c)}
+    <p class="src">${esc(c.s)}</p></div>`;
+  };
+  app.innerHTML = `<div class="screen">
+  <div class="bar" style="border-bottom-color:${col}"><button class="back" data-go="resume" aria-label="Retour au résumé">${BACK}</button><h1 class="hd" style="font-size:19px">${esc(f.l)}</h1></div>
+  <article id="card" style="flex:1;display:flex;flex-direction:column;gap:26px;padding:4px 0 8px">${cs.map(block).join('<hr style="border:0;border-top:1px solid var(--line);margin:0">')}</article>
+  <button class="back2" data-go="resume">Retour au résumé</button>
+  </div>`;
+  let x0 = null, y0 = null;
+  app.firstElementChild.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  app.firstElementChild.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (dx > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) go('resume');
+  }, { passive: true });
 }
 function openDeck(k) {
   const ids = D.concepts.filter((c) => k === 'all' || c.t.includes(k)).map((c) => c.id);
@@ -225,6 +302,11 @@ function start(data) {
   D = data; BY = {}; TH = {};
   D.concepts.forEach((c) => { BY[c.id] = c; });
   D.themes.forEach(([k, n]) => { TH[k] = n; });
+  FL = [];
+  (D.resume || []).forEach((th) => {
+    if (th.ids && th.ids.length) { th.tn = FL.length; FL.push({ k: th.k, l: th.t, ids: th.ids }); }
+    th.g.forEach((g) => g.it.forEach((it) => { it.n = FL.length; FL.push({ k: th.k, l: it.l, ids: it.ids }); }));
+  });
   loadViews();
   if (location.hash.startsWith('#c/')) history.replaceState(null, '', location.pathname);
   render();

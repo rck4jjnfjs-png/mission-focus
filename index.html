@@ -111,7 +111,11 @@ body{
 .controls{display:flex; flex-direction:column; gap:12px; margin-top:auto}
 .presets{display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:6px}
 .presets .preset{grid-column:span 3}
-.presets .preset.wide{grid-column:span 4; text-transform:none}
+.presets .preset.wide{text-transform:none}
+.preset.fin{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:7px 2px; line-height:1}
+.preset.fin small{font-size:11px; color:var(--dim); font-family:var(--f-num)}
+.preset.fin input{position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; opacity:0; font-size:16px; cursor:pointer; -webkit-appearance:none; appearance:none}
+.preset.fin:focus-within{outline:2px solid var(--amber); outline-offset:2px}
 .preset.half{border:1px dashed var(--amber); color:var(--amber); background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:7px 2px; line-height:1}
 .preset.half small{font-size:11px; color:var(--dim); font-family:var(--f-num)}
 .preset.half[aria-pressed="true"]{border-style:solid; background:var(--amber-deep)}
@@ -248,6 +252,7 @@ body{
           <button class="btn preset" data-ms="840000" aria-label="14 minutes">14</button>
           <button class="btn preset" data-ms="1740000" aria-label="29 minutes">29</button>
           <button class="btn preset half wide" id="halfBtn" aria-label="Jusqu'à la prochaine demi-heure"><span id="halfT">→12:00</span><small id="halfM">14 min</small></button>
+          <div class="btn preset wide fin" id="finBtn" aria-pressed="false"><small id="finL">Fin à</small><span id="finT">--:--</span><input type="time" id="finI" aria-label="Heure de fin"></div>
           <button class="btn preset wide" data-ms="21600000" aria-label="6 heures">6h00</button>
           <button class="btn preset wide" data-ms="27360000" aria-label="7 heures 36">7h36</button>
         </div>
@@ -368,18 +373,30 @@ body{
     $("halfM").textContent = Math.ceil(left / 60000) + " min";
     return t;
   }
-  function setDurMs(ms, keepHalf){
-    halfMode = !!keepHalf;
-    durMs = Math.max(0, Math.min(24 * 3600000, ms)); durMin = durMs / 60000;
+  /* heure de fin choisie : la durée est recalculée chaque seconde pour finir pile à l'heure */
+  var finTs = 0;
+  function finTarget(v){
+    var p = v.split(":"), d = new Date(); d.setHours(+p[0], +p[1], 0, 0);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  /* mode : "half" (prochaine demi-heure), "fin" (heure de fin choisie) ou rien (durée fixe) */
+  function setDurMs(ms, mode){
+    halfMode = mode === "half";
+    if (mode !== "fin") { finTs = 0; $("finI").value = ""; }
+    $("finT").textContent = finTs ? hhmm(finTs) : "--:--";
+    $("finL").textContent = finTs && new Date(finTs).getDate() !== new Date().getDate() ? "Demain" : "Fin à";
+    $("finBtn").setAttribute("aria-pressed", finTs ? "true" : "false");
+    durMs = Math.max(0, finTs ? ms : Math.min(24 * 3600000, ms)); durMin = durMs / 60000;
     var tot = Math.floor(durMs / 60000), hh = halfMode ? 0 : Math.floor(tot / 60), mm = halfMode ? Math.min(59, tot) : tot % 60;
-    var isDef = !halfMode && durMs === DEFAULT_MS;
+    var isDef = !halfMode && !finTs && durMs === DEFAULT_MS;
     if (isDef) mm = 0;
     $("sM").value = mm; $("durM").textContent = isDef ? "" : halfMode ? "jusqu'à " + hhmm(Date.now() + durMs) : mm + " min";
     $("sH").value = hh; $("durH").textContent = hh ? hh + " h" : "";
     $("sH").style.setProperty("--p", (hh / 24 * 100) + "%");
     $("halfBtn").setAttribute("aria-pressed", halfMode ? "true" : "false");
     $("sM").style.setProperty("--p", (mm / 59 * 100) + "%");
-    [].forEach.call(document.querySelectorAll(".preset[data-ms]"), function(b){ b.setAttribute("aria-pressed", !halfMode && +b.dataset.ms === durMs ? "true" : "false"); });
+    [].forEach.call(document.querySelectorAll(".preset[data-ms]"), function(b){ b.setAttribute("aria-pressed", !halfMode && !finTs && +b.dataset.ms === durMs ? "true" : "false"); });
     var off = kind === "cd" && durMs <= 0;
     $("start").setAttribute("aria-disabled", off ? "true" : "false");
     $("start").textContent = off ? "Choisis une durée" : "Lancer";
@@ -505,7 +522,7 @@ body{
     $("mCd").setAttribute("aria-pressed", k === "cd"); $("mSw").setAttribute("aria-pressed", k === "sw");
     try { localStorage.setItem("mf-kind", k); } catch(e){}
     $("heroLbl").textContent = lbl0(); swap();
-    setDurMs(durMs);
+    setDurMs(durMs, halfMode ? "half" : finTs ? "fin" : "");
   }
 
   function loop(){
@@ -565,7 +582,8 @@ body{
   function swap(){ readout.classList.remove("swap"); void readout.offsetWidth; readout.classList.add("swap"); }
 
   function start(){
-    if (kind === "cd" && halfMode) setDurMs(updateHalf() - Date.now(), true);
+    if (kind === "cd" && halfMode) setDurMs(updateHalf() - Date.now(), "half");
+    if (kind === "cd" && finTs) { if (finTs <= Date.now()) finTs = finTarget(hhmm(finTs)); setDurMs(finTs - Date.now(), "fin"); }
     if (kind === "cd" && durMs <= 0) return;
     ensureAudio(); state = "run"; startTs = segStart = Date.now(); acc = 0; endTs = kind === "sw" ? Infinity : startTs + durMs; lastBlip = -1; lastMin = 0;
     $("kStart").textContent = hhmm(startTs); $("k4V").textContent = hhmm(endTs);
@@ -603,11 +621,17 @@ body{
   $("sM").addEventListener("input", fromSliders);
   $("sH").addEventListener("input", fromSliders);
   [].forEach.call(document.querySelectorAll(".preset[data-ms]"), function(b){ b.onclick = function(){ setDurMs(+b.dataset.ms); }; });
-  $("halfBtn").onclick = function(){ setDurMs(updateHalf() - Date.now(), true); };
+  $("halfBtn").onclick = function(){ setDurMs(updateHalf() - Date.now(), "half"); };
+  $("finI").addEventListener("input", function(){
+    if (!this.value) { setDurMs(DEFAULT_MS); return; }
+    finTs = finTarget(this.value); setDurMs(finTs - Date.now(), "fin");
+  });
+  $("finI").addEventListener("click", function(){ try { if (matchMedia("(hover:hover)").matches) this.showPicker(); } catch(e){} });
   setInterval(function(){
     if (state !== "idle") return;
     var t = updateHalf();
-    if (halfMode && kind === "cd") setDurMs(t - Date.now(), true);
+    if (halfMode && kind === "cd") setDurMs(t - Date.now(), "half");
+    if (finTs) { if (finTs <= Date.now()) setDurMs(DEFAULT_MS); else if (kind === "cd") setDurMs(finTs - Date.now(), "fin"); }
   }, 1000);
   updateHalf();
   $("mute").onclick = function(){ soundOn = !soundOn; this.setAttribute("aria-pressed", soundOn); this.textContent = soundOn ? "Son" : "Muet"; if (soundOn) ensureAudio(); };

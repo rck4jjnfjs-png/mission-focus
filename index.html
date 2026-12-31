@@ -109,7 +109,9 @@ body{
 .v.accent{color:var(--amber)} .v.bad{color:var(--alert)} .v.good{color:var(--nominal)}
 
 .controls{display:flex; flex-direction:column; gap:12px; margin-top:auto}
-.presets{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) minmax(0,1.6fr); gap:6px}
+.presets{display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:6px}
+.presets .preset{grid-column:span 3}
+.presets .preset.wide{grid-column:span 4; text-transform:none}
 .preset.half{border:1px dashed var(--amber); color:var(--amber); background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:7px 2px; line-height:1}
 .preset.half small{font-size:11px; color:var(--dim); font-family:var(--f-num)}
 .preset.half[aria-pressed="true"]{border-style:solid; background:var(--amber-deep)}
@@ -153,7 +155,7 @@ body{
 .focus{justify-content:center; gap:44px}
 .focus .top, .focus .seg-zone, .focus .tele, .focus .note{display:none}
 .focus .dial-wrap{--dial:min(90vw, 66vh, 520px)}
-.setting .dial-wrap{--dial:min(64vw, max(180px, calc(100svh - 545px)), 300px)}
+.setting .dial-wrap{--dial:min(64vw, max(180px, calc(100svh - 625px)), 300px)}
 .setting{gap:14px}
 .setting .second, .setting .pct{display:none}
 .setting .digits{font-size:calc(var(--dial) * .158)}
@@ -166,7 +168,7 @@ body{
 .over .stop-round{border-color:var(--alert)} .over .stop-round span{background:var(--alert)}
 .dur{display:flex; flex-direction:column; gap:14px; border:1px solid var(--line); padding:14px}
 .dur-row{display:flex; flex-direction:column; gap:8px}
-.dur-head{display:flex; justify-content:space-between; align-items:baseline}
+.dur-head{display:flex; justify-content:space-between; align-items:baseline; min-height:30px}
 .dur-head b{font-size:22px; font-weight:400; color:var(--amber)}
 .dur-scale{display:flex; justify-content:space-between; font:400 10px var(--f-num); color:var(--dim)}
 .dur-slider{-webkit-appearance:none; appearance:none; width:100%; height:12px; margin:8px 0 2px; border:0; background:linear-gradient(90deg, var(--amber) var(--p, 0%), var(--line-2) var(--p, 0%)); cursor:pointer; touch-action:none}
@@ -245,9 +247,16 @@ body{
           <button class="btn preset" data-ms="540000" aria-label="9 minutes">9</button>
           <button class="btn preset" data-ms="840000" aria-label="14 minutes">14</button>
           <button class="btn preset" data-ms="1740000" aria-label="29 minutes">29</button>
-          <button class="btn preset half" id="halfBtn" aria-label="Jusqu'à la prochaine demi-heure"><span id="halfT">→12:00</span><small id="halfM">14 min</small></button>
+          <button class="btn preset half wide" id="halfBtn" aria-label="Jusqu'à la prochaine demi-heure"><span id="halfT">→12:00</span><small id="halfM">14 min</small></button>
+          <button class="btn preset wide" data-ms="21600000" aria-label="6 heures">6h00</button>
+          <button class="btn preset wide" data-ms="27360000" aria-label="7 heures 36">7h36</button>
         </div>
         <div class="dur-row" style="margin-top:12px">
+          <div class="dur-head"><label class="lbl" for="sH">Heures</label><b class="num" id="durH"></b></div>
+          <input type="range" class="dur-slider" id="sH" min="0" max="24" step="1" value="0">
+          <div class="dur-scale"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+        </div>
+        <div class="dur-row">
           <div class="dur-head"><label class="lbl" for="sM">Minutes</label><b class="num" id="durM"></b></div>
           <input type="range" class="dur-slider" id="sM" min="0" max="59" step="1" value="0">
           <div class="dur-scale"><span>0</span><span>15</span><span>30</span><span>45</span><span>59</span></div>
@@ -255,7 +264,7 @@ body{
       </div>
       <button class="btn go" id="start" style="width:100%; margin-top:12px">Lancer</button>
       <div class="favs-zone">
-        <div class="favs-head"><span class="lbl">Styles préférés</span><button class="icon-btn" id="favEdit" aria-pressed="false">Modifier</button></div>
+        <div class="favs-head"><span class="lbl">Styles préférés <span id="favCount"></span></span><button class="icon-btn" id="favEdit" aria-pressed="false">Modifier</button></div>
         <div class="favs" id="favs"></div>
         <p class="favs-msg" id="favMsg" hidden></p>
       </div>
@@ -329,7 +338,7 @@ body{
       return;
     }
     if (durMs <= 0) return;
-    var step = durMin <= 15 ? 1 : durMin <= 60 ? 5 : durMin <= 120 ? 10 : durMin <= 240 ? 30 : 60;
+    var step = durMin <= 15 ? 1 : durMin <= 60 ? 5 : durMin <= 120 ? 10 : durMin <= 240 ? 30 : durMin <= 720 ? 60 : 120;
     var fmt = function(v){ return v < 60 ? v : Math.floor(v / 60) + "h" + (v % 60 ? pad(v % 60) : ""); };
     for (var k = 0; k * step <= durMin; k++) {
       var f = k * step / durMin; if (f >= 1 && k > 0) f = 1;
@@ -345,10 +354,6 @@ body{
   }
 
   function pad(n){ return (n < 10 ? "0" : "") + n; }
-  function durLabel(ms){
-    var t = Math.round(ms / 100), m = Math.floor(t / 600), sec = Math.floor(t / 10) % 60, d = t % 10;
-    return d || sec ? m + ":" + pad(sec) + (d ? "." + d : "") : m + " min";
-  }
   var halfMode = false;
   function halfTarget(){
     var now = Date.now(), d = new Date(now);
@@ -365,11 +370,13 @@ body{
   }
   function setDurMs(ms, keepHalf){
     halfMode = !!keepHalf;
-    durMs = Math.max(0, Math.min(halfMode ? 3600000 : 59 * 60000 + 59900, ms)); durMin = durMs / 60000;
-    var mm = Math.min(59, Math.floor(durMs / 60000));
+    durMs = Math.max(0, Math.min(24 * 3600000, ms)); durMin = durMs / 60000;
+    var tot = Math.floor(durMs / 60000), hh = halfMode ? 0 : Math.floor(tot / 60), mm = halfMode ? Math.min(59, tot) : tot % 60;
     var isDef = !halfMode && durMs === DEFAULT_MS;
     if (isDef) mm = 0;
-    $("sM").value = mm; $("durM").textContent = isDef ? "" : halfMode ? "jusqu'à " + hhmm(Date.now() + durMs) : durLabel(durMs);
+    $("sM").value = mm; $("durM").textContent = isDef ? "" : halfMode ? "jusqu'à " + hhmm(Date.now() + durMs) : mm + " min";
+    $("sH").value = hh; $("durH").textContent = hh ? hh + " h" : "";
+    $("sH").style.setProperty("--p", (hh / 24 * 100) + "%");
     $("halfBtn").setAttribute("aria-pressed", halfMode ? "true" : "false");
     $("sM").style.setProperty("--p", (mm / 59 * 100) + "%");
     [].forEach.call(document.querySelectorAll(".preset[data-ms]"), function(b){ b.setAttribute("aria-pressed", !halfMode && +b.dataset.ms === durMs ? "true" : "false"); });
@@ -592,7 +599,9 @@ body{
   $("again").onclick = start;
   $("reset").onclick = reset;
   $("stopBtn").onclick = finish;
-  $("sM").addEventListener("input", function(){ setDurMs(+this.value * 60000); });
+  function fromSliders(){ setDurMs((+$("sH").value * 60 + +$("sM").value) * 60000); }
+  $("sM").addEventListener("input", fromSliders);
+  $("sH").addEventListener("input", fromSliders);
   [].forEach.call(document.querySelectorAll(".preset[data-ms]"), function(b){ b.onclick = function(){ setDurMs(+b.dataset.ms); }; });
   $("halfBtn").onclick = function(){ setDurMs(updateHalf() - Date.now(), true); };
   setInterval(function(){
@@ -648,7 +657,7 @@ body{
   ["cBg","cText","cAccent"].forEach(function(id){ $(id).addEventListener("input", function(){ applyColors(true); }); });
   $("cReset").onclick = function(){ setSliders(DEF); try { localStorage.removeItem("mf-colors"); } catch(e){} };
 
-  var MAXF = 3, favEdit = false, favs = null;
+  var MAXF = 9, favEdit = false, favs = null;
   try { favs = JSON.parse(localStorage.getItem("mf-favs")); } catch(e){}
   if (!Array.isArray(favs)) favs = [ { bg: DEF.bg, tx: DEF.tx, ac: 85 }, { bg: DEF.bg, tx: DEF.tx, ac: 35 }, { bg: 182, tx: DEF.tx, ac: 300 } ];
   function saveFavs(){ try { localStorage.setItem("mf-favs", JSON.stringify(favs)); } catch(e){} }
@@ -669,7 +678,10 @@ body{
       };
       box.appendChild(b);
     });
-    for (var k = favs.length; k < MAXF; k++) {
+    $("favCount").textContent = favs.length + "/" + MAXF;
+    /* on complète la rangée en cours : toujours au moins un emplacement libre tant qu'il reste de la place */
+    var slots = Math.min(MAXF, (Math.floor(favs.length / 3) + 1) * 3);
+    for (var k = favs.length; k < slots; k++) {
       var e = document.createElement("button"); e.className = "fav-empty"; e.textContent = "Emplacement libre";
       e.setAttribute("aria-label", "Enregistrer le style actuel");
       e.onclick = addFav; box.appendChild(e);
@@ -679,7 +691,7 @@ body{
   function addFav(){
     var cur = curStyle();
     if (favs.some(function(f){ return same(f, cur); })) { favMsg("Ce style est déjà dans tes préférés."); return; }
-    if (favs.length >= MAXF) { favMsg("3 styles maximum : touche Modifier pour en supprimer un."); return; }
+    if (favs.length >= MAXF) { favMsg(MAXF + " styles maximum : touche Modifier pour en supprimer un."); return; }
     favs.push(cur); saveFavs(); favMsg(""); renderFavs();
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch(e){}
   }

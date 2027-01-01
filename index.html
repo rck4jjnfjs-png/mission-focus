@@ -298,10 +298,9 @@ body{
         <div class="designs" id="designs" role="group" aria-label="Design du minuteur">
           <button class="design" data-d="focus" aria-pressed="true"><svg class="vue" viewBox="0 0 60 80" aria-hidden="true"><circle cx="30" cy="40" r="25" fill="none" stroke="var(--line-2)" stroke-width="3"/><circle cx="30" cy="40" r="25" fill="none" stroke="var(--amber)" stroke-width="3" stroke-dasharray="110 160" transform="rotate(-90 30 40)"/><text x="30" y="44" text-anchor="middle" fill="var(--text)" font-size="12" font-family="IBM Plex Mono, monospace">2:59</text></svg><b>Focus</b></button>
           <button class="design" data-d="aurore" aria-pressed="false"><img class="vue" src="designs/aurore.webp" alt="" width="240" height="320"><b>Aurore</b></button>
-          <button class="design" data-d="fabien" aria-pressed="false"><img class="vue" id="vueF" src="designs/fabien-2.webp" alt="" width="240" height="320"><b>Fabien</b></button>
+          <button class="design" data-d="fabien" aria-pressed="false"><img class="vue" id="vueF" src="designs/fabien-montre.webp" alt="" width="240" height="320"><b>Fabien</b></button>
         </div>
         <div class="disp" id="fmt" hidden><span class="lbl">Format</span><div role="group" aria-label="Format de Fabien"><button class="btn txt" data-p="0">Montre</button><button class="btn txt" data-p="1">Plein écran</button></div></div>
-        <div class="disp" id="disp" hidden><span class="lbl">Disposition</span><div role="group" aria-label="Disposition de Fabien"><button class="btn" data-v="0" aria-label="Disposition 1">1</button><button class="btn" data-v="1" aria-label="Disposition 2">2</button><button class="btn" data-v="2" aria-label="Disposition 3">3</button></div></div>
       </div>
       <div class="favs-zone">
         <div class="favs-head"><span class="lbl">Styles préférés <span id="favCount"></span></span><button class="icon-btn" id="favEdit" aria-pressed="false">Modifier</button></div>
@@ -622,8 +621,8 @@ body{
 
   /* ---- designs : Focus est l'écran d'origine ; Aurore et Fabien sont des pages d'affichage, posées par-dessus pendant la course.
      Elles lisent l'heure ici (mfEtat) et ne décident de rien. Si l'une ne se charge pas, l'écran Focus reste visible. ---- */
-  var design = "focus", disp = 1, plein = false, skinF = null, skinOk = false;
-  try { var d0 = localStorage.getItem("mf-design"); if (d0 === "aurore" || d0 === "fabien") design = d0; var v0 = localStorage.getItem("mf-fabien"); if (v0 === "0" || v0 === "1" || v0 === "2") disp = +v0; plein = localStorage.getItem("mf-fabien-plein") === "1"; } catch(e){}
+  var design = "focus", plein = false, skinF = null, skinOk = false;
+  try { var d0 = localStorage.getItem("mf-design"); if (d0 === "aurore" || d0 === "fabien") design = d0; plein = localStorage.getItem("mf-fabien-plein") === "1"; } catch(e){}
   function skinLoad(){
     if (design === "focus") { if (skinF) { skinF.remove(); skinF = null; } skinOk = false; return; }
     if (skinF && skinF.dataset.d === design) return;
@@ -635,7 +634,7 @@ body{
   function skinVisible(){ return design !== "focus" && skinOk && state !== "idle"; }
   window.mfEtat = function(){
     var ch = chrono(), sw = kind === "sw", D = Math.ceil(durMs / 1000 - 1e-6), cs = getComputedStyle(document.documentElement);
-    var E = { on: skinVisible() && document.visibilityState === "visible", disp: disp, plein: plein, fini: state === "done", sw: sw, ms: ch, dur: durMs, deb: state === "idle" ? 0 : startTs, haut: parseFloat(cs.paddingTop) || 0, bas: parseFloat(cs.paddingBottom) || 0, pct: sw || durMs <= 0 ? 0 : Math.floor(ch / durMs * 100 + 1e-6), l2: null, v2: null, depuis: null, fin: 0 };
+    var E = { on: skinVisible() && document.visibilityState === "visible", plein: plein, fini: state === "done", sw: sw, ms: ch, dur: durMs, deb: state === "idle" ? 0 : startTs, haut: parseFloat(cs.paddingTop) || 0, bas: parseFloat(cs.paddingBottom) || 0, pct: sw || durMs <= 0 ? 0 : Math.floor(ch / durMs * 100 + 1e-6), l2: null, v2: null, depuis: null, fin: 0 };
     if (sw) { E.l1 = "Chrono"; E.v1 = Math.floor(ch / 1000); if (state === "done") E.fin = finishTs; return E; }
     if (state === "done") { var diff = ch - durMs; E.l1 = "Réalisé"; E.v1 = Math.floor(ch / 1000); E.l2 = diff <= 0 ? "Avance" : "Dépassé"; E.v2 = Math.floor(Math.abs(diff) / 1000); E.fin = finishTs; return E; }
     if (state === "over") { E.depuis = Math.max(0, Date.now() - endTs); E.l1 = "Dépassé"; E.v1 = Math.floor(E.depuis / 1000); E.l2 = "Écoulé"; E.v2 = Math.floor(ch / 1000); E.fin = endTs; return E; }
@@ -650,12 +649,10 @@ body{
   }
   function designUI(){
     [].forEach.call(document.querySelectorAll(".design"), function(b){ b.setAttribute("aria-pressed", b.dataset.d === design ? "true" : "false"); });
-    [].forEach.call(document.querySelectorAll("#disp .btn"), function(b){ b.setAttribute("aria-pressed", +b.dataset.v === disp ? "true" : "false"); });
     [].forEach.call(document.querySelectorAll("#fmt .btn"), function(b){ b.setAttribute("aria-pressed", (b.dataset.p === "1") === plein ? "true" : "false"); });
-    $("disp").hidden = $("fmt").hidden = design !== "fabien"; $("vueF").src = "designs/fabien-" + (disp + 1) + (plein ? "p" : "") + ".webp";
+    $("fmt").hidden = design !== "fabien"; $("vueF").src = "designs/fabien-" + (plein ? "plein" : "montre") + ".webp";
   }
   [].forEach.call(document.querySelectorAll(".design"), function(b){ b.onclick = function(){ design = b.dataset.d; try { localStorage.setItem("mf-design", design); } catch(e){} designUI(); skinLoad(); }; });
-  [].forEach.call(document.querySelectorAll("#disp .btn"), function(b){ b.onclick = function(){ disp = +b.dataset.v; try { localStorage.setItem("mf-fabien", disp); } catch(e){} designUI(); }; });
   [].forEach.call(document.querySelectorAll("#fmt .btn"), function(b){ b.onclick = function(){ plein = b.dataset.p === "1"; try { localStorage.setItem("mf-fabien-plein", plein ? "1" : "0"); } catch(e){} designUI(); }; });
   $("skinStop").onclick = function(){ finish(); };
   $("skinNew").onclick = function(){ reset(); };

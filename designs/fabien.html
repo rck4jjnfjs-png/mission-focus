@@ -11,7 +11,7 @@ html,body{height:100%;margin:0;background:#0b1220;overflow:hidden}
 <canvas id="c"></canvas><div id="v"></div><canvas id="gr"></canvas>
 <script src="three.min.js"></script>
 <script>
-/* Design « Fabien » : montre en titane à écrans LCD sur carbone forgé, trois dispositions,
+/* Design « Fabien » : montre en titane à écrans LCD sur carbone forgé, disposition « Grand calendrier »,
    en montre posée sur fond bleu nuit ou en plein écran (le carbone va jusqu'aux bords du téléphone).
    Le temps vient de Mission Focus (parent.mfEtat) : ce fichier ne fait que dessiner. */
 {
@@ -175,40 +175,34 @@ const J365=(c,k,w,h,z)=>{TX(c,k,'JOUR',w/2,h*.25,h*.22,'center');const W=min(w*.
 const SOLH=(c,k,w,h)=>{const s_=SOL();[[AUBE,'LEVER'],[LUN_,'COUCHER']].forEach(([f,t],i)=>{const y=h*(i*.5);f(c,k,w/2,y+h*.115,w*.17);TX(c,k,t,w/2,y+h*.245,w*.185,'center');D7(c,k,s_[i],w*.12,y+h*.315,w*.76,h*.115)});LN_(c,k,w*.12,h*.5-1,w*.76,3)};
 // grand calendrier : jours, date, heure, semaine et jour de l'année
 const GCAL=(c,k,w,h,z)=>{JRS(c,k,w,h*.235);LN_(c,k,w*.05,h*.245,w*.9,3);TX(c,k,z.date+' '+z.mois,w*.055,h*.415,h*.15);TX(c,k,z.an,w*.055,h*.555,h*.095);D7(c,k,z.heure,w*.42,h*.315,w*.52,h*.3);LN_(c,k,w*.05,h*.68,w*.9,3);const y=h*.765,u=h*.155,q=h*.085;TX(c,k,'SEM',w*.055,y+u*.55,q);D7(c,k,p2(z.sem),w*.18,y,w*.135,u);TX(c,k,'JOUR',w*.42,y+u*.55,q);D7(c,k,AN_(),w*.57,y,w*.2,u);TX(c,k,'/'+JT(),w*.945,y+u*.66,q,'right')};
+/* ================= GRAND CALENDRIER =================
+   Une seule règle d'écriture : tous les nombres en chiffres LCD de mêmes proportions, tous les mots dans la même police.
+   Cinq hauteurs de chiffres : Reste, puis TM (heure, écoulé), TF (début, fin), TS (le reste) et TX_ (soleil, année). */
+const RAT=.52,TM=150,TF=108,TS=82,TX_=62,LAB=50,FAC=t=>{const n=[...t].filter(q=>q!=':').length;return n+(t.length-1)*.17+(t.length-n)*.24},LN7=(t,h)=>FAC(t)*RAT*h;
+const N7=(c,k,t,x,yc,h,al='left',mw=1e9)=>{let w=LN7(t,h);if(w>mw){h*=mw/w;w=mw}D7(c,k,t,al=='center'?x-w/2:al=='right'?x-w:x,yc-h/2,w,h,null,h>200?1:h>120?1.16:1.3);return w};
+const LT7=(c,t,z)=>{c.font=`600 ${z}px ${BC}`;return c.measureText(t).width};
+// une ligne de mots et de nombres mélangés : ['mot',corps] ou ['12',hauteur,1] ; le dernier champ est l'espace avant
+const SUITE=(c,k,L,x,yc,al='left',mw=1e9)=>{const mes=z=>L.reduce((a,[t,h,n,e=0],i)=>a+(i?e*z:0)+(n?LN7(t,h*z):LT7(c,t,h*z)),0);let w=mes(1),z=w>mw?mw/w:1;w=mes(z);let X=al=='center'?x-w/2:al=='right'?x-w:x;L.forEach(([t,h,n,e=0],i)=>{if(i)X+=e*z;if(n)X+=N7(c,k,t,X,yc,h*z);else{TX(c,k,t,X,yc+h*z*.04,h*z);X+=LT7(c,t,h*z)}})};
+const G_RESTE=(c,k,w,h,z)=>{ET(c,k,z.lab,44,30,236,62);const y0=112,y1=h-40,H=min(y1-y0,(w-88)/(FAC(z.R)*RAT));N7(c,k,z.R,w/2,(y0+y1)/2,H,'center')};
+const G_CAL=(c,k,w,h,z)=>{const q=min(1,h/620),m=w*.055;JRS(c,k,w,h*.225);LN_(c,k,m,h*.235,w-2*m,3);
+ SUITE(c,k,[[z.date,TS*q,1],[z.mois,98*q,0,30]],m,h*.4);N7(c,k,z.an,m,h*.56,TX_*q);N7(c,k,z.heure,w-m,h*.465,TM*q,'right');LN_(c,k,m,h*.69,w-2*m,3);
+ const y=h*.85;SUITE(c,k,[['SEM',LAB*q,0],[z.sem,TS*q,1,20]],m,y);SUITE(c,k,[['JOUR',LAB*q,0],[AN_(),TS*q,1,20],['/',70*q,0,14],[JT(),TX_*q,1,10]],w-m,y,'right')};
+const G_SOL=(c,k,w,h)=>{const[a,b]=SOL(),q=min(1,h/290),R=27*q;[[AUBE,a,.27],[LUN_,b,.74]].forEach(([f,t,y])=>{f(c,k,w*.175,h*y,R);N7(c,k,t,w*.92,h*y,TX_*q,'right',w*.57)});LN_(c,k,w*.09,h*.505-1,w*.82,3)};
+const G_SEC=(c,k,w,h,z)=>{const q=+z.sec,u=w/2;ANN(c,k,u,u,w*.45,w*.13,60,i=>i<=q,.62);N7(c,k,z.sec,u,u,TS*w/270,'center')};
+const G_FAIT=(c,k,w,h,z)=>{const f=fait(z,20),q=w/376;ANN(c,k,w/2,w/2,w*.45,w*.115,20,i=>i<f,.78);TX(c,k,'FAIT',w/2,h*.345,LAB*q,'center');SUITE(c,k,[[z.pct,TS*q,1],['%',62*q,0,12]],w/2,h*.55,'center',w*.58)};
+const G_DUR=(c,k,w,h,z)=>{const q=min(1,h/185);TX(c,k,'DURÉE',w/2,h*.25,LAB*q,'center');if(z.ch)return TX(c,k,'LIBRE',w/2,h*.65,84*q,'center');const m=z.min,H=floor(m/60),M=m%60;SUITE(c,k,H?[[String(H),TS*q,1],['H',84*q,0,20],...(M?[[p2(M),TS*q,1,22]]:[])]:[[String(m),TS*q,1],['MIN',84*q,0,26]],w/2,h*.65,'center',w*.86)};
+// écoulé, début et fin : un seul écran
+const G_SES=(c,k,w,h,z)=>{const q=min(1,h/620),m=w*.055;TX(c,k,z.l2,w/2,h*.1,LAB*q,'center');N7(c,k,z.E,w/2,h*.315,TM*q,'center',w-2*m);LN_(c,k,m,h*.52,w-2*m,3);LN_(c,k,w/2-1.5,h*.58,3,h*.35);[['DÉBUT',z.deb],['FIN',z.fin]].forEach(([t,v],i)=>{const x=w*(.265+.47*i);TX(c,k,t,x,h*.625,LAB*q,'center');N7(c,k,v,x,h*.8,TF*q,'center',w*.42)})};
+// joints : le cerclage déborde de 0,05 autour de chaque écran ; 0,155 entre deux écrans laisse voir le carbone partout
 const INT=[
- {n:'Soleil en hauteur',k:K1,w:BLOCS(
-  [-1.23,2.19,.58,1.41,SOLH],
-  [-.54,2.19,1.77,.84,CAL],
-  [-.54,1.24,.5,.46,S1],
-  [.07,1.24,.6,.46,J365],
-  [.77,1.24,.46,.46,B.sec,1],
-  C_(''),
-  [-1.23,-.76,1.0,.6,ECL],
-  [-.12,-.76,1.35,.6,FB],
-  [-1.23,-1.47,.72,.7,DU],
-  [-.4,-1.47,1.63,.7,DF])},
- {n:'Deux cercles',k:K1,w:BLOCS(
-  [-1.23,2.19,.62,.62,B.sec,1],
-  [-.5,2.19,1.73,.86,CAL],
-  [-1.23,1.46,.62,.68,LC2],
-  [-.5,1.22,.68,.44,S1],
-  [.29,1.22,.94,.44,J365],
-  C_(''),
-  [-1.23,-.76,1.0,.6,ECL],
-  [-.12,-.76,1.35,.4,(c,k,w,h,z)=>{TX(c,k,'DURÉE',w*.08,h*.54,h*.36);TX(c,k,z.dur,w*.92,h*.54,h*.52,'right')}],
-  [-1.23,-1.47,.65,.7,TD('DÉBUT',z=>z.deb,.12,.2)],
-  [-.47,-1.47,.65,.7,TD('FIN',z=>z.fin,.12,.2)],
-  [.32,-1.27,.9,.9,FA,1])},
  {n:'Grand calendrier',k:K1,w:BLOCS(
-  [-1.23,2.19,1.78,1.41,GCAL],
-  [.66,2.19,.57,.57,B.sec,1],
-  [.66,1.51,.57,.73,LC2],
-  C_(''),
-  [-1.23,-.76,.9,.9,FA,1],
-  [-.22,-.76,1.45,.6,ECL],
-  [-1.23,-1.77,.9,.4,DU],
-  [-.22,-1.47,.675,.7,TD('DÉBUT',z=>z.deb,.12,.2)],
-  [.555,-1.47,.675,.7,TD('FIN',z=>z.fin,.12,.2)])}];
+  [-1.23,2.19,1.73,1.37,G_CAL],
+  [.655,2.19,.575,.575,G_SEC,1],
+  [.655,1.46,.575,.64,G_SOL],
+  [-1.23,.665,2.46,1.32,G_RESTE],
+  [-1.23,-.81,.8,.8,G_FAIT,1],
+  [-1.23,-1.765,.8,.405,G_DUR],
+  [-.275,-.81,1.505,1.36,G_SES])}];
 /* boîtier */
 // de la même montre, vues exactement de face
 const FORME=[
@@ -249,19 +243,19 @@ const FP=2900;let matP;const makePlein=(I,E,W_,H_)=>{const o=FORME[1],g=new THRE
 const touche=(q,t)=>{const c=q.s.c,W=q.s.w,H=q.s.h,a=c.createLinearGradient(0,0,0,H);a.addColorStop(0,'#a39f97');a.addColorStop(1,'#817d76');c.fillStyle=a;c.fillRect(0,0,W,H);const z=Math.round(H*.46),f=`600 ${z}px ${BC}`;txt(c,t,W/2,H*.53+z*.045,f,'rgba(255,255,255,.4)','center',W*.84);txt(c,t,W/2,H*.53,f,'#121212','center',W*.84);q.s.t.needsUpdate=true};
 const fond=(q,k)=>{const c=q.s.c,W=q.s.w,H=q.s.h,a=c.createLinearGradient(0,0,0,H);a.addColorStop(0,k.bg[0]);a.addColorStop(1,k.bg[1]);c.fillStyle=a;c.fillRect(0,0,W,H);for(let y=0;y<H;y+=4){c.fillStyle='rgba(255,255,255,.022)';c.fillRect(0,y,W,1.4)}const e=c.createLinearGradient(0,0,0,34);e.addColorStop(0,'rgba(0,0,0,.24)');e.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=e;c.fillRect(0,0,W,34);return c};
 const HM=t=>{if(!t)return'--:--';const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
-const ecran=(E,hide)=>{const I=cur.I,d=new Date,k=hide?{...I.k}:I.k,z={ch:E.sw,lab:E.l1.toUpperCase(),R:fmt(E.v1),l2:E.l2?E.l2.toUpperCase():'ÉCOULÉ',E:E.v2==null?'--:--':fmt(E.v2),p:1-min(1,E.pct/100),pct:E.sw?'--':p2(min(999,E.pct)),jour:JO[d.getDay()],date:p2(d.getDate()),mois:MO[d.getMonth()],an:String(d.getFullYear()),sem:sem(d),heure:HM(+d),sec:p2(d.getSeconds()),dur:E.sw?'LIBRE':DUR(max(1,Math.round(E.dur/60000))),deb:HM(E.deb),fin:HM(E.fin)};
+const ecran=(E,hide)=>{const I=cur.I,d=new Date,k=hide?{...I.k}:I.k,z={ch:E.sw,lab:E.l1.toUpperCase(),R:fmt(E.v1),l2:E.l2?E.l2.toUpperCase():'ÉCOULÉ',E:E.v2==null?'--:--':fmt(E.v2),p:1-min(1,E.pct/100),pct:E.sw?'--':p2(min(999,E.pct)),jour:JO[d.getDay()],date:p2(d.getDate()),mois:MO[d.getMonth()],an:String(d.getFullYear()),sem:p2(sem(d)),heure:HM(+d),sec:p2(d.getSeconds()),min:max(1,Math.round(E.dur/60000)),deb:HM(E.deb),fin:HM(E.fin)};
  if(hide){z.R=z.R.replace(/\d/g,' ');z.mm='  ';z.ss='  '}for(const q of I.w){q.d(fond(q,I.k),I.k,q.s.w,q.s.h,z);q.s.t.needsUpdate=true}if(cur.K)touche(cur.K,E.fini?'NOUVEAU':'STOP')};
 /* ---- prise de vue fixe : l’image n’est recalculée que lorsque l’affichage change ---- */
 let cur,last='',dirty=true;const obj=[];
 const vues=[];
-const demo=()=>({on:true,disp:1,sw:false,l1:'Reste',v1:1123,l2:'Écoulé',v2:377,pct:25,dur:1500000,deb:Date.now()-377000,fin:Date.now()+1123000,haut:0,bas:0}),etat=()=>{try{return parent!==self&&parent.mfEtat?parent.mfEtat():demo()}catch{return demo()}};
+const demo=()=>({on:true,sw:false,l1:'Reste',v1:1123,l2:'Écoulé',v2:377,pct:25,dur:1500000,deb:Date.now()-377000,fin:Date.now()+1123000,haut:0,bas:0}),etat=()=>{try{return parent!==self&&parent.mfEtat?parent.mfEtat():demo()}catch{return demo()}};
 const frame=E=>{const w=innerWidth||402,h=innerHeight||874,o=cur.o,a=E.haut+12,b=E.bas+92;R.setPixelRatio(cl((devicePixelRatio||1)*1.5,2,3));R.setSize(w,h,false);if(cur.plein){cam.clearViewOffset();cam.fov=46;cam.aspect=w/h;cam.position.set(0,0,cur.v.h/(2*Math.tan(23*PI/180))+o.zf);cam.lookAt(0,0,0);cam.updateProjectionMatrix();Object.assign(key.shadow.camera,{left:-4.6,right:4.6,top:4.6,bottom:-4.6,far:22});key.shadow.camera.updateProjectionMatrix();key.position.set(...o.key);key.shadow.radius=o.ray;key.intensity=o.ki||2.1;return}
  Object.assign(key.shadow.camera,{left:-3.4,right:3.4,top:3.4,bottom:-3.4,far:18});key.shadow.camera.updateProjectionMatrix();cam.fov=o.fov;cam.aspect=w/h;const t=2*Math.tan(cam.fov*PI/360),D=max((cur.v.w+.3)/(t*cam.aspect),(cur.v.h+.16)/t*h/(h-a-b));
  // axe optique perpendiculaire au cadran et centré dessus : aucune déformation
  cam.position.set(0,0,D+o.zt);cam.lookAt(0,0,0);cam.setViewOffset(w,h,0,(b-a)/2,w,h);cam.updateProjectionMatrix();key.position.set(...o.key);key.shadow.radius=o.ray;key.intensity=o.ki||2.1};
 let vu='',forme='';const noir=new THREE.Color('#000'),bleu=S.background;
 const jeter=v=>{v.g.traverse(m=>{m.geometry&&m.geometry.dispose()});v.I.w.forEach(q=>q.s.t.dispose());v.K.s.t.dispose()};
-const tic=f=>{const E=etat();if(!E.on&&!f)return;const i=E.disp|0,w=innerWidth||402,h=innerHeight||874,g=[w,h,E.haut,E.bas].join(),id=E.plein?'p'+i+':'+g:'m'+i;
+const tic=f=>{const E=etat();if(!E.on&&!f)return;const i=0,w=innerWidth||402,h=innerHeight||874,g=[w,h,E.haut,E.bas].join(),id=E.plein?'p'+i+':'+g:'m'+i;
  if(id!==vu){if(cur){S.remove(cur.g);if(cur.plein)jeter(cur)}cur=E.plein?makePlein(INT[i],E,w,h):vues[i]||=make(INT[i]);S.add(cur.g);floorM.visible=!E.plein;S.background=E.plein?noir:bleu;$('v').style.display=E.plein?'none':'';vu=id;last='';forme=''}if(g!==forme){forme=g;frame(E);last=''}
  // l'écran n'est redessiné que s'il change, donc une fois par seconde ; il clignote dix secondes à l'échéance
  const cl_=E.depuis!=null&&E.depuis<9000&&floor(E.depuis/450)%2==1,k=[E.l1,E.v1,E.v2,E.pct,cl_,E.fini,new Date().getSeconds()].join('|');if(k!==last||f){last=k;ecran(E,cl_);R.render(S,cam)}};

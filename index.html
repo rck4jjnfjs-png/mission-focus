@@ -191,6 +191,31 @@ body{
 .sw .pct, .sw .dur, .sw #eta{display:none !important}
 #keepAwake{position:absolute; width:1px; height:1px; opacity:0.01; pointer-events:none; left:0; top:0}
 
+.designs{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px}
+.design{position:relative; padding:0; border:1px solid var(--line-2); background:var(--panel); color:var(--text); cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; overflow:hidden}
+.design .vue{display:block; width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; background:var(--void)}
+.design svg.vue{padding:12px; box-sizing:border-box}
+.design b{padding:11px 2px; font:500 12px/1 var(--f-label); letter-spacing:.12em; text-transform:uppercase}
+.design[aria-pressed="true"]{border-color:var(--amber); outline:1px solid var(--amber)}
+.design[aria-pressed="true"] b{color:var(--amber)}
+.design:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+.disp{display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid var(--line); padding:8px 8px 8px 12px}
+.disp div{display:flex; gap:6px}
+.disp .btn{width:48px; height:44px; padding:0}
+.disp .btn.txt{width:auto; padding:0 12px; font-size:12px; letter-spacing:.08em}
+.disp .btn[aria-pressed="true"]{border-color:var(--amber); color:var(--amber); background:var(--amber-deep)}
+.skin{position:fixed; inset:0; z-index:5; visibility:hidden; opacity:0; pointer-events:none; transition:opacity .35s; background:#0c0c0d}
+.skin.on{visibility:visible; opacity:1; pointer-events:auto}
+.skin iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block; pointer-events:none}
+.skin button{position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom, 0px) + 20px); transform:translateX(-50%); cursor:pointer; touch-action:manipulation; background:rgba(12,13,15,.62); border:1.5px solid rgba(255,255,255,.42); color:#fff}
+.skin .s-stop{width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:0}
+.skin .s-stop span{width:17px; height:17px; border-radius:2px; background:#fff}
+.skin .s-new{height:52px; padding:0 30px; border-radius:26px; font:600 15px/1 var(--f-label); letter-spacing:.1em; text-transform:uppercase}
+.skin.plein button{width:140px; height:50px; padding:0; border:0; background:none; color:transparent; border-radius:18px}
+.skin.plein .s-stop span{display:none}
+.skin button:focus-visible{outline:3px solid #fff; outline-offset:3px}
+@media (prefers-reduced-motion: reduce){ .skin{transition:none} }
+
 @keyframes rise{from{opacity:0; transform:translateY(8px) scale(.94)} to{opacity:1; transform:none}}
 @keyframes fade{from{opacity:0} to{opacity:1}}
 @keyframes breathe{50%{stroke-opacity:.25}}
@@ -269,6 +294,16 @@ body{
       </div>
       <button class="btn go" id="start" style="width:100%; margin-top:12px">Lancer</button>
       <div class="favs-zone">
+        <div class="favs-head" style="min-height:27px"><span class="lbl">Design</span></div>
+        <div class="designs" id="designs" role="group" aria-label="Design du minuteur">
+          <button class="design" data-d="focus" aria-pressed="true"><svg class="vue" viewBox="0 0 60 80" aria-hidden="true"><circle cx="30" cy="40" r="25" fill="none" stroke="var(--line-2)" stroke-width="3"/><circle cx="30" cy="40" r="25" fill="none" stroke="var(--amber)" stroke-width="3" stroke-dasharray="110 160" transform="rotate(-90 30 40)"/><text x="30" y="44" text-anchor="middle" fill="var(--text)" font-size="12" font-family="IBM Plex Mono, monospace">2:59</text></svg><b>Focus</b></button>
+          <button class="design" data-d="aurore" aria-pressed="false"><img class="vue" src="designs/aurore.webp" alt="" width="240" height="320"><b>Aurore</b></button>
+          <button class="design" data-d="fabien" aria-pressed="false"><img class="vue" id="vueF" src="designs/fabien-2.webp" alt="" width="240" height="320"><b>Fabien</b></button>
+        </div>
+        <div class="disp" id="fmt" hidden><span class="lbl">Format</span><div role="group" aria-label="Format de Fabien"><button class="btn txt" data-p="0">Montre</button><button class="btn txt" data-p="1">Plein écran</button></div></div>
+        <div class="disp" id="disp" hidden><span class="lbl">Disposition</span><div role="group" aria-label="Disposition de Fabien"><button class="btn" data-v="0" aria-label="Disposition 1">1</button><button class="btn" data-v="1" aria-label="Disposition 2">2</button><button class="btn" data-v="2" aria-label="Disposition 3">3</button></div></div>
+      </div>
+      <div class="favs-zone">
         <div class="favs-head"><span class="lbl">Styles préférés <span id="favCount"></span></span><button class="icon-btn" id="favEdit" aria-pressed="false">Modifier</button></div>
         <div class="favs" id="favs"></div>
         <p class="favs-msg" id="favMsg" hidden></p>
@@ -301,6 +336,10 @@ body{
       </div>
     </div>
   </section>
+</div>
+<div class="skin" id="skin" aria-hidden="true">
+  <button class="s-stop" id="skinStop" aria-label="Stop"><span></span></button>
+  <button class="s-new" id="skinNew" hidden>Nouveau</button>
 </div>
 
 <script>
@@ -578,7 +617,48 @@ body{
     app.classList.toggle("over", mode === "over");
     app.classList.toggle("done", mode === "done");
     if (mode !== "run") app.classList.remove("final");
+    skinSync();
   }
+
+  /* ---- designs : Focus est l'écran d'origine ; Aurore et Fabien sont des pages d'affichage, posées par-dessus pendant la course.
+     Elles lisent l'heure ici (mfEtat) et ne décident de rien. Si l'une ne se charge pas, l'écran Focus reste visible. ---- */
+  var design = "focus", disp = 1, plein = false, skinF = null, skinOk = false;
+  try { var d0 = localStorage.getItem("mf-design"); if (d0 === "aurore" || d0 === "fabien") design = d0; var v0 = localStorage.getItem("mf-fabien"); if (v0 === "0" || v0 === "1" || v0 === "2") disp = +v0; plein = localStorage.getItem("mf-fabien-plein") === "1"; } catch(e){}
+  function skinLoad(){
+    if (design === "focus") { if (skinF) { skinF.remove(); skinF = null; } skinOk = false; return; }
+    if (skinF && skinF.dataset.d === design) return;
+    if (skinF) skinF.remove();
+    skinOk = false; skinF = document.createElement("iframe"); skinF.dataset.d = design; skinF.title = "Design " + design; skinF.tabIndex = -1;
+    skinF.src = "designs/" + design + ".html"; $("skin").insertBefore(skinF, $("skin").firstChild);
+  }
+  window.mfPret = function(d){ if (d === design) { skinOk = true; skinSync(); } };
+  function skinVisible(){ return design !== "focus" && skinOk && state !== "idle"; }
+  window.mfEtat = function(){
+    var ch = chrono(), sw = kind === "sw", D = Math.ceil(durMs / 1000 - 1e-6), cs = getComputedStyle(document.documentElement);
+    var E = { on: skinVisible() && document.visibilityState === "visible", disp: disp, plein: plein, fini: state === "done", sw: sw, ms: ch, dur: durMs, deb: state === "idle" ? 0 : startTs, haut: parseFloat(cs.paddingTop) || 0, bas: parseFloat(cs.paddingBottom) || 0, pct: sw || durMs <= 0 ? 0 : Math.floor(ch / durMs * 100 + 1e-6), l2: null, v2: null, depuis: null, fin: 0 };
+    if (sw) { E.l1 = "Chrono"; E.v1 = Math.floor(ch / 1000); if (state === "done") E.fin = finishTs; return E; }
+    if (state === "done") { var diff = ch - durMs; E.l1 = "Réalisé"; E.v1 = Math.floor(ch / 1000); E.l2 = diff <= 0 ? "Avance" : "Dépassé"; E.v2 = Math.floor(Math.abs(diff) / 1000); E.fin = finishTs; return E; }
+    if (state === "over") { E.depuis = Math.max(0, Date.now() - endTs); E.l1 = "Dépassé"; E.v1 = Math.floor(E.depuis / 1000); E.l2 = "Écoulé"; E.v2 = Math.floor(ch / 1000); E.fin = endTs; return E; }
+    var r = Math.ceil(remaining() / 1000 - 1e-6); E.l1 = "Reste"; E.v1 = r; E.l2 = "Écoulé"; E.v2 = Math.max(0, D - r); E.fin = state === "run" ? endTs : Date.now() + durMs; return E;
+  };
+  function skinSync(){
+    var on = skinVisible(), box = $("skin");
+    $("skinStop").hidden = state === "done"; $("skinNew").hidden = state !== "done";
+    if (on) { try { skinF.contentWindow.mfTic(); } catch(e){} }
+    box.classList.toggle("plein", design === "fabien" && plein); box.classList.toggle("on", on); box.setAttribute("aria-hidden", on ? "false" : "true"); app.inert = on;
+    document.documentElement.style.overflow = on ? "hidden" : "";
+  }
+  function designUI(){
+    [].forEach.call(document.querySelectorAll(".design"), function(b){ b.setAttribute("aria-pressed", b.dataset.d === design ? "true" : "false"); });
+    [].forEach.call(document.querySelectorAll("#disp .btn"), function(b){ b.setAttribute("aria-pressed", +b.dataset.v === disp ? "true" : "false"); });
+    [].forEach.call(document.querySelectorAll("#fmt .btn"), function(b){ b.setAttribute("aria-pressed", (b.dataset.p === "1") === plein ? "true" : "false"); });
+    $("disp").hidden = $("fmt").hidden = design !== "fabien"; $("vueF").src = "designs/fabien-" + (disp + 1) + (plein ? "p" : "") + ".webp";
+  }
+  [].forEach.call(document.querySelectorAll(".design"), function(b){ b.onclick = function(){ design = b.dataset.d; try { localStorage.setItem("mf-design", design); } catch(e){} designUI(); skinLoad(); }; });
+  [].forEach.call(document.querySelectorAll("#disp .btn"), function(b){ b.onclick = function(){ disp = +b.dataset.v; try { localStorage.setItem("mf-fabien", disp); } catch(e){} designUI(); }; });
+  [].forEach.call(document.querySelectorAll("#fmt .btn"), function(b){ b.onclick = function(){ plein = b.dataset.p === "1"; try { localStorage.setItem("mf-fabien-plein", plein ? "1" : "0"); } catch(e){} designUI(); }; });
+  $("skinStop").onclick = function(){ finish(); };
+  $("skinNew").onclick = function(){ reset(); };
   function swap(){ readout.classList.remove("swap"); void readout.offsetWidth; readout.classList.add("swap"); }
 
   function start(){
@@ -728,7 +808,7 @@ body{
 
   $("mCd").onclick = function(){ if (state === "idle") setKind("cd"); };
   $("mSw").onclick = function(){ if (state === "idle") setKind("sw"); };
-  setKind(kind); show("idle");
+  setKind(kind); show("idle"); designUI(); setTimeout(skinLoad, 300);
 })();
 </script>
 
